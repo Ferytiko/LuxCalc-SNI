@@ -1,0 +1,1659 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LuxCalc SNI — Kalkulator Desain Pencahayaan &amp; PJU</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'ui-sans-serif', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace']
+          },
+          colors: {
+            navy: {
+              850: '#0f1c2e',
+              900: '#0b1523',
+              950: '#060c14'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+
+    .cad-grid {
+      background-color: #0b1523;
+      background-image:
+        linear-gradient(to right, rgba(148, 163, 184, 0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.08) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+
+    .tab-panel {
+      animation: fadeIn 0.2s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    #toast {
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @media print {
+      @page {
+        size: A4 landscape;
+        margin: 12mm;
+      }
+      body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        font-size: 11px !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-only {
+        display: block !important;
+      }
+      .print-card {
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+        break-inside: avoid;
+      }
+      main {
+        max-width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+    }
+    .print-only {
+      display: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Toast Notification -->
+  <div id="toast" class="no-print fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-3 bg-navy-900 text-white px-4 py-3 rounded-xl shadow-xl border border-slate-700 flex items-center gap-2.5 text-sm font-medium">
+    <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+    </svg>
+    <span id="toast-message">Berhasil disimpan</span>
+  </div>
+
+  <!-- Top Navigation Header -->
+  <header class="no-print bg-navy-900 text-white border-b border-slate-800 sticky top-0 z-40 shadow-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between py-3 gap-3">
+        <!-- Brand -->
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center shadow-lg shadow-amber-500/20 shrink-0">
+            <svg class="w-6 h-6 text-navy-950" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m8.66-10h-1M4.34 12h-1m15.07-6.36l-.7.7M6.34 17.66l-.7.7m12.72 0l-.7-.7M6.34 6.34l-.7-.7M12 7a5 5 0 00-3 9v2a1 1 0 001 1h4a1 1 0 001-1v-2a5 5 0 00-3-9z" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="text-lg font-extrabold tracking-tight leading-none">LuxCalc <span class="text-amber-400">SNI</span></h1>
+              <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">v2.0 • Indoor &amp; PJU</span>
+            </div>
+            <p class="text-xs text-slate-400 mt-0.5">Kalkulator Pencahayaan Ruangan (SNI 6197:2020) &amp; Lampu Jalan / PJU (SNI 7391:2008)</p>
+          </div>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <nav class="flex items-center gap-1 bg-navy-950/70 p-1 rounded-xl border border-slate-800 overflow-x-auto">
+          <button onclick="switchTab('kalkulator')" id="tab-btn-kalkulator" class="tab-btn flex items-center gap-2 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition-all bg-amber-500 text-navy-950 shadow-sm">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 5a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM14 5a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1V5zM4 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1v-4zM14 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1v-4z" />
+            </svg>
+            Ruangan (2D)
+          </button>
+          <button onclick="switchTab('pju')" id="tab-btn-pju" class="tab-btn flex items-center gap-2 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition-all text-slate-300 hover:text-white hover:bg-slate-800">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+            </svg>
+            PJU / Lampu Jalan
+          </button>
+          <button onclick="switchTab('bom')" id="tab-btn-bom" class="tab-btn flex items-center gap-2 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition-all text-slate-300 hover:text-white hover:bg-slate-800">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
+            </svg>
+            Rekap / BOM
+            <span id="bom-badge" class="ml-0.5 px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-slate-700 text-amber-300">2</span>
+          </button>
+          <button onclick="switchTab('sni')" id="tab-btn-sni" class="tab-btn flex items-center gap-2 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition-all text-slate-300 hover:text-white hover:bg-slate-800">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M3 14h18M3 6h18M3 18h18M8 6v12m8-12v12" />
+            </svg>
+            Standar SNI
+          </button>
+          <button onclick="switchTab('glosarium')" id="tab-btn-glosarium" class="tab-btn flex items-center gap-2 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition-all text-slate-300 hover:text-white hover:bg-slate-800">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+            </svg>
+            Glosarium
+          </button>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- Print Header -->
+    <div class="print-only mb-5 border-b-2 border-navy-900 pb-3">
+      <div class="flex items-start justify-between">
+        <div>
+          <h1 class="text-xl font-extrabold text-navy-900">LAPORAN PERHITUNGAN PENCAHAYAAN &amp; REKAP BOM</h1>
+          <p class="text-xs text-slate-600 mt-0.5">Referensi Standar: SNI 6197:2020 (Ruangan) • SNI 7391:2008 (PJU / Jalan Umum) • PUIL 2020</p>
+        </div>
+        <div class="text-right text-xs text-slate-600">
+          <p class="font-semibold text-navy-900">LuxCalc SNI v2.0</p>
+          <p id="print-date"></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- TAB 1: KALKULATOR RUANGAN & LAYOUT 2D                     -->
+    <!-- ========================================================= -->
+    <section id="tab-kalkulator" class="tab-panel">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- Left Column: Input Parameters -->
+        <div class="lg:col-span-4 space-y-4">
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden print-card">
+            <div class="bg-navy-900 px-5 py-3.5 flex items-center justify-between">
+              <div class="flex items-center gap-2 text-white">
+                <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+                </svg>
+                <h2 class="text-sm font-bold tracking-wide">Parameter Ruangan &amp; Lampu</h2>
+              </div>
+              <span class="text-[11px] font-medium text-amber-300">Real-Time</span>
+            </div>
+
+            <div class="p-5 space-y-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1.5">Nama Ruangan / Area Proyek</label>
+                <input id="inp-room-name" type="text" value="Gudang Logistik Utama"
+                  class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500 bg-slate-50 focus:bg-white transition" />
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1.5">Standar Ruangan (SNI 6197:2020 / PUIL)</label>
+                <select id="inp-sni"
+                  class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-amber-500 bg-slate-50 focus:bg-white transition"></select>
+                <div id="sni-meta" class="mt-2 flex flex-wrap gap-2 text-[11px]"></div>
+              </div>
+
+              <div class="grid grid-cols-3 gap-3">
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-700 mb-1">Panjang P (m)</label>
+                  <input id="inp-length" type="number" min="1" step="0.5" value="24"
+                    class="w-full px-3 py-2 text-sm font-mono font-semibold rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-amber-500 bg-slate-50 focus:bg-white" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-700 mb-1">Lebar L (m)</label>
+                  <input id="inp-width" type="number" min="1" step="0.5" value="15"
+                    class="w-full px-3 py-2 text-sm font-mono font-semibold rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-amber-500 bg-slate-50 focus:bg-white" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-700 mb-1" title="Tinggi pemasangan lampu di atas bidang kerja">Tinggi Hm (m)</label>
+                  <input id="inp-height" type="number" min="1" step="0.1" value="6"
+                    class="w-full px-3 py-2 text-sm font-mono font-semibold rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-amber-500 bg-slate-50 focus:bg-white" />
+                </div>
+              </div>
+
+              <hr class="border-slate-100" />
+
+              <div>
+                <div class="flex items-center justify-between mb-1.5">
+                  <label class="block text-xs font-semibold text-slate-700">Filter Merek Lampu</label>
+                  <span id="lamp-count-label" class="text-[11px] text-slate-400"></span>
+                </div>
+                <div class="grid grid-cols-4 gap-1.5" id="brand-filter-group">
+                  <button type="button" data-brand="ALL" class="brand-btn py-1.5 rounded-lg text-[11px] font-semibold bg-navy-900 text-white border border-navy-900">Semua</button>
+                  <button type="button" data-brand="Philips" class="brand-btn py-1.5 rounded-lg text-[11px] font-semibold bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200">Philips</button>
+                  <button type="button" data-brand="Panasonic" class="brand-btn py-1.5 rounded-lg text-[11px] font-semibold bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200">Panasonic</button>
+                  <button type="button" data-brand="Osram" class="brand-btn py-1.5 rounded-lg text-[11px] font-semibold bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200">Osram</button>
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1.5">Produk Lampu / Armature</label>
+                <select id="inp-lamp"
+                  class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-amber-500 bg-slate-50 focus:bg-white transition"></select>
+              </div>
+
+              <!-- Dynamic Lamp Visual Preview Card -->
+              <div id="lamp-preview-card" class="rounded-xl border border-slate-200 bg-gradient-to-br from-slate-900 to-navy-950 p-3 text-white shadow-inner">
+                <div class="flex flex-col sm:flex-row gap-3 items-center sm:items-stretch">
+                  <div class="w-28 h-28 rounded-xl bg-slate-800/80 border border-slate-700 flex items-center justify-center shrink-0 overflow-hidden p-1.5" id="lamp-svg-container"></div>
+                  <div class="flex-1 min-w-0 flex flex-col justify-between w-full">
+                    <div>
+                      <div class="flex items-center justify-between gap-1.5 flex-wrap">
+                        <span id="prev-brand" class="px-1.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-amber-500 text-navy-950">Philips</span>
+                        <span id="prev-sku" class="text-[10px] font-mono text-slate-300 truncate">BY239P G2</span>
+                      </div>
+                      <h4 id="prev-name" class="text-xs font-bold text-white mt-1 leading-snug line-clamp-2">SmartBright Highbay BY239P G2 100W</h4>
+                    </div>
+                    <div id="lamp-meta" class="grid grid-cols-3 gap-1.5 mt-2 text-[10px]"></div>
+                  </div>
+                </div>
+                <div class="mt-2.5 pt-2 border-t border-slate-800 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[10px] text-slate-300 font-mono">
+                  <span id="prev-cct">CCT: 6500K</span>
+                  <span id="prev-beam">Beam: 110°</span>
+                  <span id="prev-dim">Dim: Ø320×140 mm</span>
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1.5">Kondisi Lingkungan (Maintenance Factor / MF)</label>
+                <select id="inp-mf"
+                  class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-amber-500 bg-slate-50 focus:bg-white transition">
+                  <option value="0.80">0.80 — Bersih (AC / Office / Control Room)</option>
+                  <option value="0.70" selected>0.70 — Normal (Gudang / Area Kering)</option>
+                  <option value="0.65">0.65 — Berdebu (Workshop / Area Produksi)</option>
+                  <option value="0.60">0.60 — Kotor / Korosif (Heavy Industry)</option>
+                </select>
+              </div>
+
+              <button onclick="addRoomToBOM()" class="no-print w-full py-3 px-4 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-navy-950 font-bold text-sm shadow-md shadow-amber-500/20 flex items-center justify-center gap-2 transition active:scale-[0.99]">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                </svg>
+                Simpan Ruangan ke Rekap Proyek / BOM
+              </button>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 print-card">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">Ringkasan Variabel Metode Lumen</h3>
+            <div class="grid grid-cols-2 gap-2.5 text-xs">
+              <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-100">
+                <span class="text-slate-500 block">Luas Ruangan (A)</span>
+                <span id="val-area" class="font-mono font-bold text-slate-900 text-sm">360.0 m²</span>
+              </div>
+              <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-100">
+                <span class="text-slate-500 block">Room Index (k)</span>
+                <span id="val-k" class="font-mono font-bold text-slate-900 text-sm">1.54</span>
+              </div>
+              <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-100">
+                <span class="text-slate-500 block">Utilization Factor (UF)</span>
+                <span id="val-uf" class="font-mono font-bold text-slate-900 text-sm">0.61</span>
+              </div>
+              <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-100">
+                <span class="text-slate-500 block">Kebutuhan Min. (N_min)</span>
+                <span id="val-nmin" class="font-mono font-bold text-slate-900 text-sm">10 unit</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: KPI Cards & 2D Interactive SVG Layout -->
+        <div class="lg:col-span-8 space-y-5">
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col justify-between print-card">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-semibold text-slate-500">Lux Aktual (Grid)</span>
+                <span id="badge-lux" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700 border border-emerald-200">PASS</span>
+              </div>
+              <div class="mt-2">
+                <div class="flex items-baseline gap-1">
+                  <span id="kpi-lux-actual" class="text-2xl font-extrabold font-mono text-navy-900">0</span>
+                  <span class="text-xs font-semibold text-slate-500">lx</span>
+                </div>
+                <p class="text-[11px] text-slate-500 mt-1">Target SNI: <strong id="kpi-lux-target" class="text-slate-700 font-mono">150 lx</strong></p>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col justify-between print-card">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-semibold text-slate-500">LPD (Daya/m²)</span>
+                <span id="badge-lpd" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700 border border-emerald-200">HEMAT OK</span>
+              </div>
+              <div class="mt-2">
+                <div class="flex items-baseline gap-1">
+                  <span id="kpi-lpd-actual" class="text-2xl font-extrabold font-mono text-navy-900">0</span>
+                  <span class="text-xs font-semibold text-slate-500">W/m²</span>
+                </div>
+                <p class="text-[11px] text-slate-500 mt-1">Batas SNI: <strong id="kpi-lpd-max" class="text-slate-700 font-mono">5.0 W/m²</strong></p>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col justify-between print-card">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-semibold text-slate-500">Grid &amp; Total Daya</span>
+                <span id="badge-grid" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700 border border-slate-200 font-mono">4 × 3</span>
+              </div>
+              <div class="mt-2">
+                <div class="flex items-baseline gap-1">
+                  <span id="kpi-n-grid" class="text-2xl font-extrabold font-mono text-navy-900">0</span>
+                  <span class="text-xs font-semibold text-slate-500">unit</span>
+                </div>
+                <p class="text-[11px] text-slate-500 mt-1">Beban: <strong id="kpi-total-watt" class="text-slate-700 font-mono">0 W</strong> (<span id="kpi-current" class="font-mono">0 A</span>)</p>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col justify-between print-card">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-semibold text-slate-500">Rasio SHR</span>
+                <span id="badge-shr" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700 border border-emerald-200">MERATA</span>
+              </div>
+              <div class="mt-2">
+                <div class="flex items-baseline gap-1">
+                  <span id="kpi-shr" class="text-2xl font-extrabold font-mono text-navy-900">0.00</span>
+                  <span class="text-xs font-semibold text-slate-500">× Hm</span>
+                </div>
+                <p class="text-[11px] text-slate-500 mt-1">Ideal: <strong class="text-slate-700 font-mono">≤ 1.50</strong></p>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden print-card">
+            <div class="px-5 py-3.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-sm font-bold text-navy-900">Visualisasi Denah Grid Lampu 2D</h2>
+                <p class="text-xs text-slate-500">Skala proporsional ruangan dengan posisi titik lampu, jarak antar lampu (<span class="font-mono">Sp, Sl</span>), dan jarak ke dinding (<span class="font-mono">Wp, Wl</span>)</p>
+              </div>
+              <div class="flex items-center gap-3 text-[11px] font-mono">
+                <span class="flex items-center gap-1.5 text-slate-600">
+                  <span class="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block shadow-[0_0_8px_#fbbf24]"></span> Titik Lampu
+                </span>
+                <span class="flex items-center gap-1.5 text-slate-600">
+                  <span class="w-3 h-0.5 bg-sky-400 inline-block"></span> Dimensi / Jarak
+                </span>
+              </div>
+            </div>
+
+            <div class="cad-grid p-4 sm:p-6 flex items-center justify-center min-h-[380px]">
+              <svg id="layout-svg" viewBox="0 0 760 440" class="w-full h-auto max-h-[460px] select-none"></svg>
+            </div>
+
+            <div class="bg-slate-50 px-5 py-3 border-t border-slate-200 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+              <div>
+                <span class="text-slate-500 block text-[11px]">Jarak Antar Lampu (Sp)</span>
+                <span id="foot-sp" class="font-mono font-bold text-navy-900">0.00 m</span>
+              </div>
+              <div>
+                <span class="text-slate-500 block text-[11px]">Jarak Antar Lampu (Sl)</span>
+                <span id="foot-sl" class="font-mono font-bold text-navy-900">0.00 m</span>
+              </div>
+              <div>
+                <span class="text-slate-500 block text-[11px]">Jarak ke Dinding (Wp)</span>
+                <span id="foot-wp" class="font-mono font-bold text-navy-900">0.00 m</span>
+              </div>
+              <div>
+                <span class="text-slate-500 block text-[11px]">Jarak ke Dinding (Wl)</span>
+                <span id="foot-wl" class="font-mono font-bold text-navy-900">0.00 m</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 2: PJU / LAMPU JALAN (SNI 7391:2008)                  -->
+    <!-- ========================================================= -->
+    <section id="tab-pju" class="tab-panel hidden">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- Left Column: Road & Street Light Inputs -->
+        <div class="lg:col-span-4 space-y-4">
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden print-card">
+            <div class="bg-navy-900 px-5 py-3.5 flex items-center justify-between">
+              <div class="flex items-center gap-2 text-white">
+                <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                </svg>
+                <h2 class="text-sm font-bold tracking-wide">Parameter Jalan &amp; PJU</h2>
+              </div>
+              <span class="text-[11px] font-medium text-amber-300">SNI 7391:2008</span>
+            </div>
+
+            <div class="p-5 space-y-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1.5">Nama Ruas Jalan / Proyek</label>
+                <input id="pju-road-name" type="text" value="Jalan Akses Kawasan Industri Blok A"
+                  class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-amber-500 bg-slate-50 focus:bg-white transition" />
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1.5">Klasifikasi Jalan (SNI 7391:2008)</label>
+                <select id="pju-class"
+                  class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-amber-500 bg-slate-50 focus:bg-white transition"></select>
+                <div id="pju-class-meta" class="mt-2 flex flex-wrap gap-2 text-[11px]"></div>
+              </div>
+
+              <div class="grid grid-cols-3 gap-3">
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-700 mb-1">Panjang (m)</label>
+                  <input id="pju-length" type="number" min="20" step="10" value="300"
+                    class="w-full px-3 py-2 text-sm font-mono font-semibold rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-amber-500 bg-slate-50 focus:bg-white" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-700 mb-1">Lebar W (m)</label>
+                  <input id="pju-width" type="number" min="2" step="0.5" value="8"
+                    class="w-full px-3 py-2 text-sm font-mono font-semibold rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-amber-500 bg-slate-50 focus:bg-white" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-700 mb-1">Tinggi Tiang H (m)</label>
+                  <input id="pju-height" type="number" min="4" step="0.5" value="9"
+                    class="w-full px-3 py-2 text-sm font-mono font-semibold rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-amber-500 bg-slate-50 focus:bg-white" />
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1.5">Pola Penataan Tiang Lampu</label>
+                <select id="pju-arrangement"
+                  class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-amber-500 bg-slate-50 focus:bg-white transition">
+                  <option value="single">Satu Sisi (Single-Sided)</option>
+                  <option value="staggered">Zig-Zag / Selang-Seling (Staggered)</option>
+                  <option value="opposite">Berhadapan (Opposite / Double-Sided)</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1.5">Pilih Armature Lampu Jalan (PJU)</label>
+                <select id="pju-lamp"
+                  class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-amber-500 bg-slate-50 focus:bg-white transition"></select>
+              </div>
+
+              <!-- PJU Lamp Preview Card -->
+              <div class="rounded-xl border border-slate-200 bg-gradient-to-br from-slate-900 to-navy-950 p-3 text-white shadow-inner">
+                <div class="flex gap-3 items-center">
+                  <div class="w-24 h-24 rounded-xl bg-slate-800/80 border border-slate-700 flex items-center justify-center shrink-0 p-1" id="pju-svg-preview"></div>
+                  <div class="flex-1 min-w-0">
+                    <div class="flex items-center justify-between gap-1">
+                      <span id="pju-prev-brand" class="px-1.5 py-0.5 rounded text-[10px] font-bold uppercase bg-amber-500 text-navy-950">Philips</span>
+                      <span id="pju-prev-ip" class="text-[10px] font-mono text-emerald-300 font-bold">IP66</span>
+                    </div>
+                    <h4 id="pju-prev-name" class="text-xs font-bold text-white mt-1 leading-snug">BRP121 Streetlight 100W</h4>
+                    <div id="pju-prev-specs" class="text-[10px] font-mono text-slate-300 mt-1.5 space-y-0.5"></div>
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1.5">Maintenance Factor (MF) Luar Ruang</label>
+                <select id="pju-mf"
+                  class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-amber-500 bg-slate-50 focus:bg-white transition">
+                  <option value="0.80">0.80 — Bersih / Jalan Baru</option>
+                  <option value="0.70" selected>0.70 — Normal (Jalan Umum / Kota)</option>
+                  <option value="0.65">0.65 — Berdebu (Kawasan Industri / Tambang)</option>
+                </select>
+              </div>
+
+              <button onclick="addPJUToBOM()" class="no-print w-full py-3 px-4 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-navy-950 font-bold text-sm shadow-md shadow-amber-500/20 flex items-center justify-center gap-2 transition active:scale-[0.99]">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                </svg>
+                Simpan Ruas PJU ke Rekap Proyek / BOM
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: PJU KPIs & Road Layout 2D SVG -->
+        <div class="lg:col-span-8 space-y-5">
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col justify-between print-card">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-semibold text-slate-500">Jarak Antar Tiang (S)</span>
+                <span id="pju-badge-ratio" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700 border border-emerald-200">IDEAL</span>
+              </div>
+              <div class="mt-2">
+                <div class="flex items-baseline gap-1">
+                  <span id="pju-kpi-spacing" class="text-2xl font-extrabold font-mono text-navy-900">0</span>
+                  <span class="text-xs font-semibold text-slate-500">m</span>
+                </div>
+                <p class="text-[11px] text-slate-500 mt-1">Rasio S/H: <strong id="pju-kpi-sh" class="text-slate-700 font-mono">0.0</strong> (ideal 3–4×H)</p>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col justify-between print-card">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-semibold text-slate-500">Jumlah Titik Lampu</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700 border border-slate-200">TOTAL</span>
+              </div>
+              <div class="mt-2">
+                <div class="flex items-baseline gap-1">
+                  <span id="pju-kpi-qty" class="text-2xl font-extrabold font-mono text-navy-900">0</span>
+                  <span class="text-xs font-semibold text-slate-500">unit</span>
+                </div>
+                <p class="text-[11px] text-slate-500 mt-1">Estimasi Tiang: <strong id="pju-kpi-poles" class="text-slate-700 font-mono">0 tiang</strong></p>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col justify-between print-card">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-semibold text-slate-500">Iluminasi Jalan</span>
+                <span id="pju-badge-lux" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700 border border-emerald-200">PASS</span>
+              </div>
+              <div class="mt-2">
+                <div class="flex items-baseline gap-1">
+                  <span id="pju-kpi-lux" class="text-2xl font-extrabold font-mono text-navy-900">0</span>
+                  <span class="text-xs font-semibold text-slate-500">lx</span>
+                </div>
+                <p class="text-[11px] text-slate-500 mt-1">Target SNI: <strong id="pju-kpi-target-lux" class="text-slate-700 font-mono">0 lx</strong></p>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col justify-between print-card">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-semibold text-slate-500">Total Beban Daya</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-100 text-sky-700 border border-sky-200">220V</span>
+              </div>
+              <div class="mt-2">
+                <div class="flex items-baseline gap-1">
+                  <span id="pju-kpi-watt" class="text-2xl font-extrabold font-mono text-navy-900">0</span>
+                  <span class="text-xs font-semibold text-slate-500">W</span>
+                </div>
+                <p class="text-[11px] text-slate-500 mt-1">Arus Est.: <strong id="pju-kpi-amp" class="text-slate-700 font-mono">0.00 A</strong></p>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2D Road Plan SVG Card -->
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden print-card">
+            <div class="px-5 py-3.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-sm font-bold text-navy-900">Visualisasi Denah Jalan &amp; Posisi Tiang PJU (Tampak Atas)</h2>
+                <p class="text-xs text-slate-500">Menampilkan segmen representatif ruas jalan, marka jalan, posisi tiang, dan jarak antar tiang (<span class="font-mono">S</span>).</p>
+              </div>
+              <div class="flex items-center gap-3 text-[11px] font-mono">
+                <span class="flex items-center gap-1.5 text-slate-600"><span class="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block"></span> Lampu PJU</span>
+                <span class="flex items-center gap-1.5 text-slate-600"><span class="w-3 h-0.5 bg-sky-400 inline-block"></span> Jarak S</span>
+              </div>
+            </div>
+            <div class="cad-grid p-4 sm:p-6 flex items-center justify-center min-h-[300px]">
+              <svg id="pju-layout-svg" viewBox="0 0 760 280" class="w-full h-auto max-h-[300px] select-none"></svg>
+            </div>
+            <div class="bg-slate-50 px-5 py-3 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+              <span>Rumus: <span class="font-mono font-semibold text-navy-900">S = (Φ × CU × MF) / (E_target × W)</span></span>
+              <span>Asumsi CU jalan standar: <strong class="font-mono text-navy-900">0.40</strong> (optik semi-cutoff / asymmetric)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 3: REKAP PROYEK / BOM                                 -->
+    <!-- ========================================================= -->
+    <section id="tab-bom" class="tab-panel hidden space-y-5">
+      <div class="grid grid-cols-2 lg:grid-cols-5 gap-3.5">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm print-card">
+          <span class="text-xs font-semibold text-slate-500 block">Total Area / Ruas</span>
+          <span id="bom-total-rooms" class="text-2xl font-extrabold font-mono text-navy-900 mt-1 block">0</span>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm print-card">
+          <span class="text-xs font-semibold text-slate-500 block">Total Unit Lampu</span>
+          <span id="bom-total-units" class="text-2xl font-extrabold font-mono text-navy-900 mt-1 block">0</span>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm print-card">
+          <span class="text-xs font-semibold text-slate-500 block">Total Daya</span>
+          <span id="bom-total-watt" class="text-2xl font-extrabold font-mono text-navy-900 mt-1 block">0 W</span>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm print-card">
+          <span class="text-xs font-semibold text-slate-500 block">Est. Arus (220V)</span>
+          <span id="bom-total-amp" class="text-2xl font-extrabold font-mono text-navy-900 mt-1 block">0.00 A</span>
+        </div>
+        <div class="col-span-2 lg:col-span-1 bg-navy-900 text-white rounded-2xl border border-slate-800 p-4 shadow-sm print-card">
+          <span class="text-xs font-semibold text-amber-300 block">Total Estimasi Biaya</span>
+          <span id="bom-total-cost" class="text-xl font-extrabold font-mono text-white mt-1 block">Rp 0</span>
+        </div>
+      </div>
+
+      <div class="no-print flex flex-wrap items-center justify-between gap-3 bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+        <div>
+          <h2 class="text-sm font-bold text-navy-900">Rekapitulasi Proyek &amp; Bill of Materials (BOM)</h2>
+          <p class="text-xs text-slate-500">Gabungan ruangan indoor (SNI 6197) dan ruas jalan/PJU (SNI 7391).</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="exportBOMtoCSV()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-sm transition">Ekspor CSV</button>
+          <button onclick="printReport()" class="px-3.5 py-2 rounded-xl bg-navy-900 hover:bg-slate-800 text-white text-xs font-bold shadow-sm transition">Cetak / Export PDF</button>
+          <button onclick="clearAllRooms()" class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold transition">Kosongkan</button>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden print-card">
+        <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200">
+          <h3 class="text-sm font-bold text-navy-900">Daftar Ruangan &amp; Ruas Jalan Tersimpan</h3>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left">
+            <thead class="bg-navy-900 text-slate-200">
+              <tr>
+                <th class="px-4 py-2.5 font-semibold">No</th>
+                <th class="px-4 py-2.5 font-semibold">Nama Area / Ruas</th>
+                <th class="px-4 py-2.5 font-semibold">Standar</th>
+                <th class="px-4 py-2.5 font-semibold">Dimensi (m)</th>
+                <th class="px-4 py-2.5 font-semibold">Produk Lampu</th>
+                <th class="px-4 py-2.5 font-semibold text-center">Grid / Pola</th>
+                <th class="px-4 py-2.5 font-semibold text-right">Qty</th>
+                <th class="px-4 py-2.5 font-semibold text-right">Lux Aktual</th>
+                <th class="px-4 py-2.5 font-semibold text-right">Daya (W)</th>
+                <th class="px-4 py-2.5 font-semibold text-center">Status</th>
+                <th class="no-print px-4 py-2.5 font-semibold text-center">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="bom-rooms-tbody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden print-card">
+        <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200">
+          <h3 class="text-sm font-bold text-navy-900">Akumulasi Material Lampu &amp; Estimasi Harga</h3>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left">
+            <thead class="bg-navy-900 text-slate-200">
+              <tr>
+                <th class="px-4 py-2.5 font-semibold">No</th>
+                <th class="px-4 py-2.5 font-semibold">Merek</th>
+                <th class="px-4 py-2.5 font-semibold">Produk Lampu</th>
+                <th class="px-4 py-2.5 font-semibold text-center">IP</th>
+                <th class="px-4 py-2.5 font-semibold text-right">Daya/Unit</th>
+                <th class="px-4 py-2.5 font-semibold text-right">Total Qty</th>
+                <th class="px-4 py-2.5 font-semibold text-right">Total Daya</th>
+                <th class="px-4 py-2.5 font-semibold text-right">Est. Harga Satuan (Rp)</th>
+                <th class="px-4 py-2.5 font-semibold text-right">Subtotal (Rp)</th>
+              </tr>
+            </thead>
+            <tbody id="bom-material-tbody" class="divide-y divide-slate-100"></tbody>
+            <tfoot class="bg-slate-50 border-t-2 border-slate-200 font-bold text-navy-900">
+              <tr>
+                <td colspan="5" class="px-4 py-3 text-right">TOTAL KESELURUHAN</td>
+                <td id="foot-bom-qty" class="px-4 py-3 text-right font-mono">0</td>
+                <td id="foot-bom-watt" class="px-4 py-3 text-right font-mono">0 W</td>
+                <td class="px-4 py-3"></td>
+                <td id="foot-bom-cost" class="px-4 py-3 text-right font-mono">Rp 0</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 4: TABEL STANDAR SNI (DB_SNI + SNI 7391 PJU)          -->
+    <!-- ========================================================= -->
+    <section id="tab-sni" class="tab-panel hidden space-y-5">
+      <div class="bg-navy-900 text-white rounded-2xl p-5 shadow-md border border-slate-800 print-card">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-amber-400">Database Referensi Resmi</span>
+            <h2 class="text-xl font-extrabold mt-0.5">Tabel Standar Pencahayaan (SNI 6197:2020 &amp; SNI 7391:2008)</h2>
+            <p class="text-xs text-slate-300 mt-1">27 ruangan indoor + 6 klasifikasi jalan umum / PJU. Klik tombol <strong>Pakai</strong> untuk langsung menghitung.</p>
+          </div>
+          <div class="flex items-center gap-2 shrink-0 text-xs font-mono">
+            <span id="sni-total-badge" class="px-3 py-1.5 rounded-xl bg-navy-950 border border-slate-700 text-amber-300 font-bold">33 Standar</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="no-print bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="relative flex-1 max-w-md">
+          <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z" />
+          </svg>
+          <input id="sni-search" type="text" placeholder="Cari nama ruangan, klasifikasi jalan, atau kode..."
+            class="w-full pl-10 pr-4 py-2 text-xs sm:text-sm rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500" />
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5" id="sni-segment-filters">
+          <button type="button" data-seg="ALL" class="sni-seg-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-navy-900 text-white border border-navy-900">Semua</button>
+          <button type="button" data-seg="Industrial" class="sni-seg-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200">Industrial</button>
+          <button type="button" data-seg="Office" class="sni-seg-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200">Office</button>
+          <button type="button" data-seg="Residential" class="sni-seg-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200">Residential</button>
+          <button type="button" data-seg="PJU" class="sni-seg-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200">PJU / Jalan</button>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden print-card">
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left">
+            <thead class="bg-navy-900 text-slate-200">
+              <tr>
+                <th class="px-4 py-3 font-semibold">Kode</th>
+                <th class="px-4 py-3 font-semibold">Segmen</th>
+                <th class="px-4 py-3 font-semibold">Nama Ruangan / Jalan</th>
+                <th class="px-4 py-3 font-semibold text-right">Target Lux (E)</th>
+                <th class="px-4 py-3 font-semibold text-right">Min. U₀</th>
+                <th class="px-4 py-3 font-semibold text-right">Maks. LPD</th>
+                <th class="px-4 py-3 font-semibold text-right">Bidang Kerja</th>
+                <th class="px-4 py-3 font-semibold">Referensi &amp; Catatan</th>
+                <th class="no-print px-4 py-3 font-semibold text-center">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="sni-db-tbody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 5: GLOSARIUM & RUMUS                                  -->
+    <!-- ========================================================= -->
+    <section id="tab-glosarium" class="tab-panel hidden space-y-6">
+      <div class="bg-navy-900 text-white rounded-2xl p-6 shadow-md border border-slate-800 print-card">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-amber-400">Dasar Perhitungan</span>
+            <h2 class="text-xl font-extrabold mt-1">Rumus Metode Lumen (Ruangan) &amp; Jarak Tiang PJU</h2>
+            <p class="text-xs text-slate-300 mt-1 max-w-2xl">Standar estimasi cepat untuk <em>preliminary design</em> gedung (SNI 6197:2020) dan penerangan jalan umum / kawasan industri (SNI 7391:2008).</p>
+          </div>
+          <div class="bg-navy-950/90 border border-slate-700 rounded-xl px-5 py-3.5 font-mono text-center shrink-0 space-y-1">
+            <div class="text-sm font-bold text-amber-300">Indoor: N = (E × A) / (Φ × UF × MF)</div>
+            <div class="text-xs font-bold text-sky-300">PJU: S = (Φ × CU × MF) / (E × W)</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden print-card">
+          <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200">
+            <h3 class="text-sm font-bold text-navy-900">Legenda Lengkap Simbol, Singkatan &amp; Istilah Teknis</h3>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left">
+              <thead class="bg-navy-900 text-slate-200">
+                <tr>
+                  <th class="px-4 py-2.5 font-semibold w-28">Simbol</th>
+                  <th class="px-4 py-2.5 font-semibold w-44">Kepanjangan</th>
+                  <th class="px-4 py-2.5 font-semibold w-20">Satuan</th>
+                  <th class="px-4 py-2.5 font-semibold">Penjelasan Praktis</th>
+                </tr>
+              </thead>
+              <tbody id="glossary-tbody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="lg:col-span-4 space-y-4">
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden print-card">
+            <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200">
+              <h3 class="text-sm font-bold text-navy-900">Tabel Lookup UF (Utilization Factor)</h3>
+              <p class="text-[11px] text-slate-500 mt-0.5">Estimasi berdasarkan Room Index (k) ruangan umum</p>
+            </div>
+            <table class="w-full text-xs text-left">
+              <thead class="bg-navy-900 text-slate-200">
+                <tr>
+                  <th class="px-4 py-2.5 font-semibold">Rentang Nilai k</th>
+                  <th class="px-4 py-2.5 font-semibold text-right">Nilai UF</th>
+                </tr>
+              </thead>
+              <tbody id="uf-table-tbody" class="divide-y divide-slate-100 font-mono"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="no-print bg-white border-t border-slate-200 py-4 mt-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <span><strong>LuxCalc SNI v2.0</strong> — Kalkulator Pencahayaan Gedung &amp; PJU</span>
+      <span>Acuan: SNI 6197:2020 • SNI 7391:2008 • PUIL 2020 • ISO 8995-1</span>
+    </div>
+  </footer>
+
+  <!-- ========================================================= -->
+  <!-- JAVASCRIPT APPLICATION LOGIC                              -->
+  <!-- ========================================================= -->
+  <script>
+    // 1. DATABASE STANDAR SNI 6197:2020 (27 RUANGAN) + SNI 7391:2008 (6 PJU)
+    const SNI_DB = [
+      { id: 'ind-1',  code: 'SNI-IND-01', category: 'Industrial', name: 'Gudang Umum (Warehouse)', lux: 150, lpd: 5.0,  u0: 0.40, wp: 0.00, std: 'SNI 6197:2020', note: 'Area penyimpanan/rak umum' },
+      { id: 'ind-2',  code: 'SNI-IND-02', category: 'Industrial', name: 'Gudang Packing / Pengiriman', lux: 300, lpd: 8.0,  u0: 0.50, wp: 0.75, std: 'SNI 6197:2020', note: 'Area sortir & pelabelan barang' },
+      { id: 'ind-3',  code: 'SNI-IND-03', category: 'Industrial', name: 'Workshop / Pekerjaan Kasar', lux: 200, lpd: 8.0,  u0: 0.50, wp: 0.75, std: 'SNI 6197:2020', note: 'Las, pemotongan & fabrikasi kasar' },
+      { id: 'ind-4',  code: 'SNI-IND-04', category: 'Industrial', name: 'Workshop / Pekerjaan Sedang', lux: 300, lpd: 11.0, u0: 0.60, wp: 0.75, std: 'SNI 6197:2020', note: 'Bubut, perakitan, maintenance motor' },
+      { id: 'ind-5',  code: 'SNI-IND-05', category: 'Industrial', name: 'Workshop / Pekerjaan Presisi', lux: 500, lpd: 13.0, u0: 0.60, wp: 0.75, std: 'ISO 8995-1',    note: 'Kalibrasi & inspeksi komponen halus' },
+      { id: 'ind-6',  code: 'SNI-IND-06', category: 'Industrial', name: 'Ruang Panel / Switchgear', lux: 250, lpd: 8.0,  u0: 0.50, wp: 1.00, std: 'PUIL 2020',     note: 'Bidang kerja vertikal pada panel' },
+      { id: 'ind-7',  code: 'SNI-IND-07', category: 'Industrial', name: 'Control Room', lux: 500, lpd: 12.0, u0: 0.60, wp: 0.75, std: 'SNI 6197:2020', note: 'Kontrol silau (UGR) untuk operator' },
+      { id: 'ind-8',  code: 'SNI-IND-08', category: 'Industrial', name: 'Ruang Pompa / Utilitas', lux: 200, lpd: 7.0,  u0: 0.40, wp: 0.75, std: 'SNI 6197:2020', note: 'Kompresor, boiler & chiller plant' },
+      { id: 'ind-9',  code: 'SNI-IND-09', category: 'Industrial', name: 'Laboratorium / QC', lux: 500, lpd: 13.0, u0: 0.60, wp: 0.85, std: 'SNI 6197:2020', note: 'Pengujian kualitas & warna (CRI ≥ 80)' },
+      { id: 'ind-10', code: 'SNI-IND-10', category: 'Industrial', name: 'Ruang Genset / Trafo', lux: 200, lpd: 7.0,  u0: 0.40, wp: 0.75, std: 'PUIL 2020',     note: 'Direkomendasikan lampu IP65' },
+      { id: 'ind-11', code: 'SNI-IND-11', category: 'Industrial', name: 'Loading Dock / Bongkar Muat', lux: 150, lpd: 6.0,  u0: 0.40, wp: 0.00, std: 'ISO 8995-1',    note: 'Akses kendaraan berat & forklift' },
+      { id: 'ind-12', code: 'SNI-IND-12', category: 'Industrial', name: 'Ruang Server / Data Center', lux: 500, lpd: 10.0, u0: 0.60, wp: 0.75, std: 'ISO 8995-1',    note: 'Suhu warna netral 4000K–5000K' },
+      { id: 'off-1',  code: 'SNI-OFF-01', category: 'Office', name: 'Ruang Kerja Umum', lux: 350, lpd: 10.0, u0: 0.60, wp: 0.75, std: 'SNI 6197:2020', note: 'Area meja kerja staf administrasi' },
+      { id: 'off-2',  code: 'SNI-OFF-02', category: 'Office', name: 'Ruang Rapat / Meeting', lux: 300, lpd: 10.0, u0: 0.60, wp: 0.75, std: 'SNI 6197:2020', note: 'Dukungan dimming direkomendasikan' },
+      { id: 'off-3',  code: 'SNI-OFF-03', category: 'Office', name: 'Ruang Gambar CAD', lux: 750, lpd: 14.0, u0: 0.70, wp: 0.75, std: 'SNI 6197:2020', note: 'Pencahayaan tinggi tanpa bayangan' },
+      { id: 'off-4',  code: 'SNI-OFF-04', category: 'Office', name: 'Lobby / Resepsionis', lux: 200, lpd: 9.0,  u0: 0.50, wp: 0.00, std: 'SNI 6197:2020', note: 'Area penerimaan tamu utama' },
+      { id: 'off-5',  code: 'SNI-OFF-05', category: 'Office', name: 'Koridor & Tangga', lux: 100, lpd: 5.0,  u0: 0.40, wp: 0.00, std: 'SNI 6197:2020', note: 'Jalur sirkulasi & evakuasi' },
+      { id: 'off-6',  code: 'SNI-OFF-06', category: 'Office', name: 'Ruang Arsip / Filling', lux: 150, lpd: 6.0,  u0: 0.40, wp: 0.75, std: 'SNI 6197:2020', note: 'Penyimpanan dokumen fisik' },
+      { id: 'off-7',  code: 'SNI-OFF-07', category: 'Office', name: 'Kantin / Ruang Makan', lux: 200, lpd: 8.0,  u0: 0.40, wp: 0.75, std: 'SNI 6197:2020', note: 'Area istirahat karyawan' },
+      { id: 'off-8',  code: 'SNI-OFF-08', category: 'Office', name: 'Toilet / Lavatory', lux: 150, lpd: 6.0,  u0: 0.40, wp: 0.00, std: 'SNI 6197:2020', note: 'Area basah, min. IP44 disarankan' },
+      { id: 'res-1',  code: 'SNI-RES-01', category: 'Residential', name: 'Ruang Tamu', lux: 150, lpd: 7.0,  u0: 0.40, wp: 0.00, std: 'SNI 6197:2020', note: 'Nuansa hangat 3000K–4000K' },
+      { id: 'res-2',  code: 'SNI-RES-02', category: 'Residential', name: 'Ruang Keluarga', lux: 150, lpd: 7.0,  u0: 0.40, wp: 0.00, std: 'SNI 6197:2020', note: 'Pencahayaan nyaman bebas silau' },
+      { id: 'res-3',  code: 'SNI-RES-03', category: 'Residential', name: 'Dapur / Pantry', lux: 250, lpd: 8.0,  u0: 0.50, wp: 0.85, std: 'SNI 6197:2020', note: 'Efikasi ≥100 lm/W agar hemat LPD' },
+      { id: 'res-4',  code: 'SNI-RES-04', category: 'Residential', name: 'Kamar Tidur', lux: 150, lpd: 7.0,  u0: 0.40, wp: 0.00, std: 'SNI 6197:2020', note: 'Nuansa hangat 3000K relaksasi' },
+      { id: 'res-5',  code: 'SNI-RES-05', category: 'Residential', name: 'Kamar Mandi', lux: 200, lpd: 7.0,  u0: 0.40, wp: 0.00, std: 'SNI 6197:2020', note: 'Gunakan armature tahan lembap' },
+      { id: 'res-6',  code: 'SNI-RES-06', category: 'Residential', name: 'Ruang Belajar / Kerja', lux: 300, lpd: 9.0,  u0: 0.50, wp: 0.75, std: 'SNI 6197:2020', note: 'Fokus visual tinggi' },
+      { id: 'res-7',  code: 'SNI-RES-07', category: 'Residential', name: 'Garasi / Carport', lux: 100, lpd: 5.0,  u0: 0.40, wp: 0.00, std: 'SNI 6197:2020', note: 'Pencahayaan akses parkir' }
+    ];
+
+    const PJU_STANDARDS = [
+      { id: 'pju-1', code: 'SNI-PJU-01', category: 'PJU', name: 'Trotoar / Pejalan Kaki', lux: 3,  u0: 0.10, wp: 0.00, lpd: null, std: 'SNI 7391:2008', note: 'Jalur pedestrian & taman kota' },
+      { id: 'pju-2', code: 'SNI-PJU-02', category: 'PJU', name: 'Jalan Lokal / Perumahan', lux: 5,  u0: 0.20, wp: 0.00, lpd: null, std: 'SNI 7391:2008', note: 'Kecepatan rendah / komplek' },
+      { id: 'pju-3', code: 'SNI-PJU-03', category: 'PJU', name: 'Jalan Kolektor / Kawasan Industri', lux: 10, u0: 0.25, wp: 0.00, lpd: null, std: 'SNI 7391:2008', note: 'Akses pabrik & logistik berat' },
+      { id: 'pju-4', code: 'SNI-PJU-04', category: 'PJU', name: 'Jalan Arteri Primer', lux: 15, u0: 0.25, wp: 0.00, lpd: null, std: 'SNI 7391:2008', note: 'Lalu lintas utama antarkota' },
+      { id: 'pju-5', code: 'SNI-PJU-05', category: 'PJU', name: 'Jalan Arteri / Protokol Utama', lux: 20, u0: 0.30, wp: 0.00, lpd: null, std: 'SNI 7391:2008', note: 'Kepadatan lalu lintas tinggi' },
+      { id: 'pju-6', code: 'SNI-PJU-06', category: 'PJU', name: 'Persimpangan / Simpang Susun', lux: 25, u0: 0.35, wp: 0.00, lpd: null, std: 'SNI 7391:2008', note: 'Area konflik & penyeberangan' }
+    ];
+
+    // 2. DATABASE KATALOG LAMPU INDOOR (29) + STREET LIGHT PJU (6)
+    const LAMP_DB = [
+      { id: 'ph-hb-60',  brand: 'Philips',   sku: 'BY239P G2 60W',  shape: 'ufo',       name: 'SmartBright Highbay BY239P G2 60W',  watt: 60,  lumen: 8000,  ip: 'IP65', cct: '6500K', beam: '110°', dim: 'Ø270×125 mm', price: 750000 },
+      { id: 'ph-hb-100', brand: 'Philips',   sku: 'BY239P G2 100W', shape: 'ufo',       name: 'SmartBright Highbay BY239P G2 100W', watt: 100, lumen: 13000, ip: 'IP65', cct: '6500K', beam: '110°', dim: 'Ø320×140 mm', price: 1050000 },
+      { id: 'ph-hb-150', brand: 'Philips',   sku: 'BY239P G2 150W', shape: 'ufo',       name: 'SmartBright Highbay BY239P G2 150W', watt: 150, lumen: 19500, ip: 'IP65', cct: '6500K', beam: '110°', dim: 'Ø360×150 mm', price: 1350000 },
+      { id: 'ph-hb-200', brand: 'Philips',   sku: 'BY239P G2 200W', shape: 'ufo',       name: 'SmartBright Highbay BY239P G2 200W', watt: 200, lumen: 26000, ip: 'IP65', cct: '6500K', beam: '110°', dim: 'Ø400×160 mm', price: 1750000 },
+      { id: 'ph-gp-63',  brand: 'Philips',   sku: 'BY698P 63W',     shape: 'linear',    name: 'GreenPerform Highbay G5 BY698P 63W', watt: 63,  lumen: 10500, ip: 'IP65', cct: '5700K', beam: '90°',  dim: '450×280×90 mm', price: 1650000 },
+      { id: 'ph-gp-88',  brand: 'Philips',   sku: 'BY698P 88W',     shape: 'linear',    name: 'GreenPerform Highbay G5 BY698P 88W', watt: 88,  lumen: 15000, ip: 'IP65', cct: '5700K', beam: '90°',  dim: '510×295×95 mm', price: 2100000 },
+      { id: 'ph-wp-18',  brand: 'Philips',   sku: 'WT069C 18W',     shape: 'batten',    name: 'Waterproof Batten WT069C 18W',       watt: 18,  lumen: 1800,  ip: 'IP65', cct: '6500K', beam: '120°', dim: '600×72×65 mm', price: 260000 },
+      { id: 'ph-wp-36',  brand: 'Philips',   sku: 'WT069C 36W',     shape: 'batten',    name: 'Waterproof Batten WT069C 36W',       watt: 36,  lumen: 3600,  ip: 'IP65', cct: '6500K', beam: '120°', dim: '1200×72×65 mm', price: 340000 },
+      { id: 'ph-fl-100', brand: 'Philips',   sku: 'BVP150 100W',    shape: 'flood',     name: 'Floodlight BVP150 100W',             watt: 100, lumen: 8500,  ip: 'IP65', cct: '6500K', beam: '110°', dim: '295×225×45 mm', price: 680000 },
+      { id: 'ph-fl-200', brand: 'Philips',   sku: 'BVP150 200W',    shape: 'flood',     name: 'Floodlight BVP150 200W',             watt: 200, lumen: 17000, ip: 'IP65', cct: '6500K', beam: '110°', dim: '380×290×55 mm', price: 1250000 },
+      { id: 'ph-pl-36',  brand: 'Philips',   sku: 'RC091V 36W',     shape: 'panel',     name: 'LED Panel RC091V 36W (60×60)',       watt: 36,  lumen: 3600,  ip: 'IP20', cct: '4000K', beam: '120°', dim: '595×595×32 mm', price: 420000 },
+      { id: 'ph-dl-12',  brand: 'Philips',   sku: 'DN027B 12W',     shape: 'downlight', name: 'Downlight DN027B 12W',               watt: 12,  lumen: 1050,  ip: 'IP20', cct: '6500K', beam: '110°', dim: 'Cutout Ø125 mm', price: 115000 },
+      { id: 'ph-dl-15',  brand: 'Philips',   sku: 'DN027B 15W',     shape: 'downlight', name: 'Downlight DN027B 15W',               watt: 15,  lumen: 1300,  ip: 'IP20', cct: '6500K', beam: '110°', dim: 'Cutout Ø150 mm', price: 135000 },
+      { id: 'ph-dl-18',  brand: 'Philips',   sku: 'DN027B 18W',     shape: 'downlight', name: 'Downlight DN027B 18W',               watt: 18,  lumen: 1600,  ip: 'IP20', cct: '6500K', beam: '110°', dim: 'Cutout Ø175 mm', price: 165000 },
+      { id: 'pa-hb-60',  brand: 'Panasonic', sku: 'NNP319 60W',     shape: 'ufo',       name: 'Industrial Highbay NNP319 60W',      watt: 60,  lumen: 7200,  ip: 'IP65', cct: '5000K', beam: '100°', dim: 'Ø300×160 mm', price: 690000 },
+      { id: 'pa-hb-120', brand: 'Panasonic', sku: 'NNP339 120W',    shape: 'ufo',       name: 'Industrial Highbay NNP339 120W',     watt: 120, lumen: 14400, ip: 'IP65', cct: '5000K', beam: '100°', dim: 'Ø360×175 mm', price: 1150000 },
+      { id: 'pa-hb-180', brand: 'Panasonic', sku: 'NNP349 180W',    shape: 'ufo',       name: 'Industrial Highbay NNP349 180W',     watt: 180, lumen: 21600, ip: 'IP65', cct: '5000K', beam: '100°', dim: 'Ø410×185 mm', price: 1550000 },
+      { id: 'pa-dl-6',   brand: 'Panasonic', sku: 'Neo Slim 6W',    shape: 'downlight', name: 'Downlight Neo Slim 6W',              watt: 6,   lumen: 420,   ip: 'IP20', cct: '6500K', beam: '120°', dim: 'Cutout Ø90 mm', price: 68000 },
+      { id: 'pa-dl-9',   brand: 'Panasonic', sku: 'Neo Slim 9W',    shape: 'downlight', name: 'Downlight Neo Slim 9W',              watt: 9,   lumen: 630,   ip: 'IP20', cct: '6500K', beam: '120°', dim: 'Cutout Ø105 mm', price: 85000 },
+      { id: 'pa-dl-12',  brand: 'Panasonic', sku: 'Neo Slim 12W',   shape: 'downlight', name: 'Downlight Neo Slim 12W',             watt: 12,  lumen: 900,   ip: 'IP20', cct: '6500K', beam: '120°', dim: 'Cutout Ø125 mm', price: 105000 },
+      { id: 'pa-dl-15',  brand: 'Panasonic', sku: 'Neo Slim 15W',   shape: 'downlight', name: 'Downlight Neo Slim 15W',             watt: 15,  lumen: 1130,  ip: 'IP20', cct: '6500K', beam: '120°', dim: 'Cutout Ø150 mm', price: 125000 },
+      { id: 'pa-dl-18',  brand: 'Panasonic', sku: 'Neo Slim 18W',   shape: 'downlight', name: 'Downlight Neo Slim 18W',             watt: 18,  lumen: 1440,  ip: 'IP20', cct: '6500K', beam: '120°', dim: 'Cutout Ø175 mm', price: 155000 },
+      { id: 'os-hb-100', brand: 'Osram',     sku: 'HB Gen4 100W',   shape: 'ufo',       name: 'Ledvance Performance Highbay Gen4 100W', watt: 100, lumen: 16000, ip: 'IP66', cct: '5000K', beam: '110°', dim: 'Ø300×135 mm', price: 1280000 },
+      { id: 'os-hb-150', brand: 'Osram',     sku: 'HB Gen4 150W',   shape: 'ufo',       name: 'Ledvance Performance Highbay Gen4 150W', watt: 150, lumen: 19800, ip: 'IP66', cct: '5000K', beam: '110°', dim: 'Ø340×145 mm', price: 1580000 },
+      { id: 'os-hb-200', brand: 'Osram',     sku: 'HB Gen4 200W',   shape: 'ufo',       name: 'Ledvance Performance Highbay Gen4 200W', watt: 200, lumen: 28000, ip: 'IP66', cct: '5000K', beam: '110°', dim: 'Ø380×155 mm', price: 1980000 },
+      { id: 'os-fl-100', brand: 'Osram',     sku: 'Eco Lite 100W',  shape: 'flood',     name: 'Eco Lite Floodlight 100W',               watt: 100, lumen: 10000, ip: 'IP65', cct: '6500K', beam: '110°', dim: '280×215×42 mm', price: 620000 },
+      { id: 'os-wp-36',  brand: 'Osram',     sku: 'Damp Proof 36W', shape: 'batten',    name: 'Ledvance Damp Proof Waterproof 36W',     watt: 36,  lumen: 4000,  ip: 'IP65', cct: '6500K', beam: '115°', dim: '1200×75×68 mm', price: 325000 },
+      { id: 'os-dl-12',  brand: 'Osram',     sku: 'Eco Class 12W',  shape: 'downlight', name: 'Ledvance Eco Class Downlight 12W',       watt: 12,  lumen: 1020,  ip: 'IP20', cct: '6500K', beam: '110°', dim: 'Cutout Ø125 mm', price: 98000 },
+      { id: 'os-dl-18',  brand: 'Osram',     sku: 'Eco Class 18W',  shape: 'downlight', name: 'Ledvance Eco Class Downlight 18W',       watt: 18,  lumen: 1530,  ip: 'IP20', cct: '6500K', beam: '110°', dim: 'Cutout Ø175 mm', price: 145000 }
+    ];
+
+    const PJU_LAMP_DB = [
+      { id: 'ph-sl-60',  brand: 'Philips',   sku: 'BRP121 60W',  name: 'Essential SmartBright Road BRP121 60W',  watt: 60,  lumen: 7800,  ip: 'IP66', cct: '5700K', price: 1150000 },
+      { id: 'ph-sl-100', brand: 'Philips',   sku: 'BRP121 100W', name: 'Essential SmartBright Road BRP121 100W', watt: 100, lumen: 13000, ip: 'IP66', cct: '5700K', price: 1550000 },
+      { id: 'ph-sl-150', brand: 'Philips',   sku: 'BRP132 150W', name: 'SmartBright Road BRP132 150W',           watt: 150, lumen: 19500, ip: 'IP66', cct: '5700K', price: 2150000 },
+      { id: 'os-sl-90',  brand: 'Osram',     sku: 'STLIGHT 90W', name: 'Ledvance Streetlight ECO 90W',           watt: 90,  lumen: 11700, ip: 'IP66', cct: '5000K', price: 1450000 },
+      { id: 'os-sl-120', brand: 'Osram',     sku: 'STLIGHT 120W',name: 'Ledvance Streetlight ECO 120W',          watt: 120, lumen: 15600, ip: 'IP66', cct: '5000K', price: 1850000 },
+      { id: 'pa-sl-80',  brand: 'Panasonic', sku: 'NNP839 80W',  name: 'Panasonic LED Street Light 80W',         watt: 80,  lumen: 9600,  ip: 'IP66', cct: '5000K', price: 1350000 }
+    ];
+
+    const UF_TABLE = [
+      { label: 'k < 0.60',         uf: 0.38 },
+      { label: '0.60 ≤ k < 0.80',  uf: 0.44 },
+      { label: '0.80 ≤ k < 1.00',  uf: 0.49 },
+      { label: '1.00 ≤ k < 1.25',  uf: 0.53 },
+      { label: '1.25 ≤ k < 1.50',  uf: 0.57 },
+      { label: '1.50 ≤ k < 2.00',  uf: 0.61 },
+      { label: '2.00 ≤ k < 2.50',  uf: 0.65 },
+      { label: '2.50 ≤ k < 3.00',  uf: 0.68 },
+      { label: '3.00 ≤ k < 4.00',  uf: 0.71 },
+      { label: 'k ≥ 4.00',         uf: 0.74 }
+    ];
+
+    const GLOSSARY_DB = [
+      ['P, L', 'Panjang & Lebar Ruangan', 'm', 'Dimensi panjang dan lebar area dalam ruangan.'],
+      ['A', 'Luas Ruangan', 'm²', 'Hasil perkalian P × L sebagai dasar perhitungan intensitas cahaya dan LPD.'],
+      ['Hm', 'Mounting Height', 'm', 'Jarak vertikal dari permukaan lampu ke bidang kerja (meja/lantai).'],
+      ['k', 'Room Index', '-', 'Angka proporsi geometri ruangan untuk menentukan nilai UF.'],
+      ['E', 'Illuminance (Lux)', 'lx', 'Tingkat pencahayaan rata-rata pada permukaan bidang kerja / jalan (lm/m²).'],
+      ['U0', 'Uniformity Ratio', '-', 'Rasio kemerataan cahaya (E_min / E_rata-rata) agar area tidak belang.'],
+      ['Φ', 'Luminous Flux', 'lm', 'Total keluaran cahaya (lumen) dari satu unit lampu.'],
+      ['UF / CU', 'Utilization / Coeff. of Utilization', '-', 'Persentase cahaya efektif mencapai bidang kerja atau jalan (0.40 umum untuk PJU).'],
+      ['MF / LLF', 'Maintenance Factor', '-', 'Faktor penurunan cahaya akibat debu & penuaan lampu (0.60 kotor – 0.80 bersih).'],
+      ['S (PJU)', 'Jarak Antar Tiang', 'm', 'Jarak longitudinal antar titik tiang lampu jalan: S = (Φ × CU × MF) / (E × W).'],
+      ['W (PJU)', 'Lebar Badan Jalan', 'm', 'Total lebar perkerasan jalan yang diterangi oleh PJU.'],
+      ['S/H', 'Spacing-to-Height Ratio PJU', '-', 'Rasio jarak antar tiang terhadap tinggi tiang H. Ideal umumnya 3.0–4.0×H.'],
+      ['LPD', 'Lighting Power Density', 'W/m²', 'Batas efisiensi daya pencahayaan gedung per meter persegi sesuai SNI 6197.'],
+      ['IP Rating', 'Ingress Protection', '-', 'Ketahanan debu & air. Lampu jalan/PJU wajib minimal IP65/IP66.'],
+      ['SNI 6197:2020', 'Standar Ruangan Gedung', '-', 'Standar konservasi energi pencahayaan bangunan gedung di Indonesia.'],
+      ['SNI 7391:2008', 'Standar Penerangan Jalan Umum', '-', 'Spesifikasi teknis penerangan jalan umum di kawasan perkotaan & industri.'],
+      ['PUIL 2020', 'Persyaratan Umum Inst. Listrik', '-', 'Acuan keselamatan instalasi listrik termasuk area panel/switchgear.']
+    ];
+
+    // 3. STATE
+    let selectedBrand = 'ALL';
+    let selectedSniSegment = 'ALL';
+    let lastCalc = null;
+    let lastPjuCalc = null;
+    let unitPrices = {};
+    LAMP_DB.forEach(l => { unitPrices[l.id] = l.price; });
+    PJU_LAMP_DB.forEach(l => { unitPrices[l.id] = l.price; });
+
+    let projectRooms = [
+      {
+        uid: 1,
+        roomName: 'Gudang Utama',
+        sniName: 'Gudang Umum (Warehouse)',
+        length: 24, width: 15, height: 6,
+        lampId: 'ph-hb-100', lampName: 'SmartBright Highbay BY239P G2 100W',
+        brand: 'Philips', ip: 'IP65', wattPerUnit: 100,
+        np: 4, nl: 3, nGrid: 12, gridLabel: '4×3',
+        luxActual: 185, luxTarget: 150, lpdActual: 3.33, lpdMax: 5.0,
+        totalWatt: 1200, passLux: true, passLpd: true
+      },
+      {
+        uid: 2,
+        roomName: 'Workshop Maintenance',
+        sniName: 'Workshop / Pekerjaan Sedang',
+        length: 18, width: 12, height: 5,
+        lampId: 'ph-hb-150', lampName: 'SmartBright Highbay BY239P G2 150W',
+        brand: 'Philips', ip: 'IP65', wattPerUnit: 150,
+        np: 4, nl: 3, nGrid: 12, gridLabel: '4×3',
+        luxActual: 432, luxTarget: 300, lpdActual: 8.33, lpdMax: 11.0,
+        totalWatt: 1800, passLux: true, passLpd: true
+      }
+    ];
+    let nextUid = 3;
+
+    // 4. SVG ILLUSTRATIONS
+    function getLampSVG(lamp) {
+      const accent = lamp.brand === 'Philips' ? '#38bdf8' : (lamp.brand === 'Panasonic' ? '#60a5fa' : '#fb923c');
+      switch (lamp.shape) {
+        case 'ufo':
+          return `<svg viewBox="0 0 120 120" class="w-full h-full">
+            <path d="M55 18 a5 5 0 1 1 10 0 v6 h-10 z" fill="none" stroke="#94a3b8" stroke-width="2.5"/>
+            <rect x="46" y="24" width="28" height="14" rx="4" fill="#334155" stroke="#64748b" stroke-width="1.5"/>
+            <path d="M18 52 C18 39 102 39 102 52 L106 60 L14 60 Z" fill="#1e293b" stroke="#64748b" stroke-width="1.5"/>
+            <ellipse cx="60" cy="63" rx="46" ry="12" fill="#0f172a" stroke="${accent}" stroke-width="2"/>
+            <ellipse cx="60" cy="65" rx="38" ry="8" fill="#fbbf24"/>
+            <polygon points="24,69 96,69 112,108 8,108" fill="#fbbf24" opacity="0.14"/>
+            <text x="60" y="96" text-anchor="middle" fill="#cbd5e1" font-size="8" font-family="monospace" font-weight="700">${lamp.sku}</text>
+          </svg>`;
+        case 'linear':
+          return `<svg viewBox="0 0 120 120" class="w-full h-full">
+            <line x1="30" y1="14" x2="30" y2="34" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="3 2"/>
+            <line x1="90" y1="14" x2="90" y2="34" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="3 2"/>
+            <rect x="12" y="34" width="96" height="16" rx="3" fill="#334155" stroke="#64748b" stroke-width="1.5"/>
+            <rect x="18" y="28" width="84" height="6" rx="2" fill="#1e293b" stroke="${accent}" stroke-width="1.2"/>
+            <rect x="16" y="50" width="88" height="7" rx="2" fill="#fef08a"/>
+            <polygon points="16,58 104,58 114,104 6,104" fill="#fbbf24" opacity="0.14"/>
+            <text x="60" y="96" text-anchor="middle" fill="#cbd5e1" font-size="8" font-family="monospace" font-weight="700">${lamp.sku}</text>
+          </svg>`;
+        case 'batten':
+          return `<svg viewBox="0 0 120 120" class="w-full h-full">
+            <rect x="8" y="46" width="104" height="18" rx="9" fill="#e2e8f0" stroke="${accent}" stroke-width="2"/>
+            <rect x="12" y="51" width="96" height="8" rx="4" fill="#fef9c3"/>
+            <rect x="6" y="45" width="10" height="20" rx="3" fill="#334155"/>
+            <rect x="104" y="45" width="10" height="20" rx="3" fill="#334155"/>
+            <polygon points="14,65 106,65 114,102 6,102" fill="#fde047" opacity="0.15"/>
+            <text x="60" y="95" text-anchor="middle" fill="#cbd5e1" font-size="8" font-family="monospace" font-weight="700">${lamp.sku}</text>
+          </svg>`;
+        case 'flood':
+          return `<svg viewBox="0 0 120 120" class="w-full h-full">
+            <path d="M24 88 V54 H96 V88" fill="none" stroke="#94a3b8" stroke-width="4" stroke-linecap="round"/>
+            <rect x="22" y="24" width="76" height="52" rx="5" fill="#1e293b" stroke="${accent}" stroke-width="2"/>
+            <rect x="36" y="38" width="48" height="24" rx="2" fill="#fde047"/>
+            <text x="60" y="106" text-anchor="middle" fill="#cbd5e1" font-size="8" font-family="monospace" font-weight="700">${lamp.sku}</text>
+          </svg>`;
+        case 'panel':
+          return `<svg viewBox="0 0 120 120" class="w-full h-full">
+            <rect x="20" y="16" width="80" height="80" rx="3" fill="#e2e8f0" stroke="${accent}" stroke-width="2.5"/>
+            <rect x="28" y="24" width="64" height="64" rx="1.5" fill="#fef9c3"/>
+            <text x="60" y="58" text-anchor="middle" fill="#475569" font-size="9" font-family="monospace" font-weight="700">60×60</text>
+            <text x="60" y="110" text-anchor="middle" fill="#cbd5e1" font-size="8" font-family="monospace" font-weight="700">${lamp.sku}</text>
+          </svg>`;
+        default:
+          return `<svg viewBox="0 0 120 120" class="w-full h-full">
+            <ellipse cx="60" cy="48" rx="30" ry="9" fill="#334155" stroke="#64748b" stroke-width="1.5"/>
+            <ellipse cx="60" cy="60" rx="42" ry="13" fill="#f1f5f9" stroke="${accent}" stroke-width="2"/>
+            <ellipse cx="60" cy="61" rx="30" ry="8.5" fill="#fef08a"/>
+            <polygon points="32,64 88,64 106,104 14,104" fill="#fde047" opacity="0.16"/>
+            <text x="60" y="96" text-anchor="middle" fill="#cbd5e1" font-size="8" font-family="monospace" font-weight="700">${lamp.sku}</text>
+          </svg>`;
+      }
+    }
+
+    function getStreetLightSVG(lamp) {
+      const accent = lamp.brand === 'Philips' ? '#38bdf8' : (lamp.brand === 'Panasonic' ? '#60a5fa' : '#fb923c');
+      return `<svg viewBox="0 0 120 120" class="w-full h-full">
+        <!-- Pole & Arm -->
+        <path d="M22 108 V34 Q22 22 36 22 H56" fill="none" stroke="#94a3b8" stroke-width="5" stroke-linecap="round"/>
+        <!-- Streetlight Head -->
+        <path d="M50 18 H98 L104 28 H52 Z" fill="#1e293b" stroke="${accent}" stroke-width="2"/>
+        <!-- LED Optic Lens -->
+        <rect x="60" y="28" width="36" height="5" rx="2" fill="#fef08a"/>
+        <!-- Light Distribution Cone -->
+        <polygon points="58,33 98,33 116,106 34,106" fill="#fbbf24" opacity="0.16"/>
+        <text x="72" y="96" text-anchor="middle" fill="#cbd5e1" font-size="8" font-family="monospace" font-weight="700">${lamp.sku}</text>
+      </svg>`;
+    }
+
+    // 5. NAVIGATION & HELPERS
+    function getUF(k) {
+      if (k < 0.60) return 0.38;
+      if (k < 0.80) return 0.44;
+      if (k < 1.00) return 0.49;
+      if (k < 1.25) return 0.53;
+      if (k < 1.50) return 0.57;
+      if (k < 2.00) return 0.61;
+      if (k < 2.50) return 0.65;
+      if (k < 3.00) return 0.68;
+      if (k < 4.00) return 0.71;
+      return 0.74;
+    }
+
+    function switchTab(tab) {
+      ['kalkulator', 'pju', 'bom', 'sni', 'glosarium'].forEach(id => {
+        const panel = document.getElementById(`tab-${id}`);
+        const btn = document.getElementById(`tab-btn-${id}`);
+        if (!panel || !btn) return;
+        if (id === tab) {
+          panel.classList.remove('hidden');
+          btn.className = 'tab-btn flex items-center gap-2 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition-all bg-amber-500 text-navy-950 shadow-sm';
+        } else {
+          panel.classList.add('hidden');
+          btn.className = 'tab-btn flex items-center gap-2 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition-all text-slate-300 hover:text-white hover:bg-slate-800';
+        }
+      });
+      if (tab === 'bom') renderBOM();
+      if (tab === 'sni') renderSNITable();
+      if (tab === 'pju') calculateAndRenderPJU();
+    }
+
+    function escapeHTML(t) {
+      return String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    const STORAGE_KEY = 'luxcalc-data';
+    function saveData() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({ rooms: projectRooms, prices: unitPrices }));
+      } catch (e) { console.warn('Gagal menyimpan', e); }
+    }
+    function loadData() {
+      try {
+        const data = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        if (!data || !Array.isArray(data.rooms)) return;
+        projectRooms = data.rooms;
+        Object.assign(unitPrices, data.prices);
+        nextUid = Math.max(0, ...projectRooms.map(r => r.uid)) + 1;
+      } catch (e) { console.warn('Data tersimpan tidak bisa dibaca', e); }
+    }
+
+    function formatRupiah(num) {
+      return 'Rp ' + Math.round(num).toLocaleString('id-ID');
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-message').textContent = msg;
+      toast.classList.remove('opacity-0', 'translate-y-3');
+      toast.classList.add('opacity-100', 'translate-y-0');
+      setTimeout(() => {
+        toast.classList.remove('opacity-100', 'translate-y-0');
+        toast.classList.add('opacity-0', 'translate-y-3');
+      }, 2400);
+    }
+
+    // 6. POPULATE DROPDOWNS & STATIC TABLES
+    function populateSNIDropdown() {
+      const select = document.getElementById('inp-sni');
+      select.innerHTML = '';
+      ['Industrial', 'Office', 'Residential'].forEach(cat => {
+        const group = document.createElement('optgroup');
+        group.label = `Segmen ${cat}`;
+        SNI_DB.filter(r => r.category === cat).forEach(item => {
+          const opt = document.createElement('option');
+          opt.value = item.id;
+          opt.textContent = `${item.name} (${item.lux} lx | LPD ≤ ${item.lpd})`;
+          group.appendChild(opt);
+        });
+        select.appendChild(group);
+      });
+      select.value = 'ind-1';
+    }
+
+    function populatePJUDropdowns() {
+      const clsSelect = document.getElementById('pju-class');
+      clsSelect.innerHTML = PJU_STANDARDS.map(c =>
+        `<option value="${c.id}">${c.name} (${c.lux} lx | U₀ ≥ ${c.u0})</option>`
+      ).join('');
+      clsSelect.value = 'pju-3';
+
+      const lampSelect = document.getElementById('pju-lamp');
+      lampSelect.innerHTML = PJU_LAMP_DB.map(l =>
+        `<option value="${l.id}">[${l.brand}] ${l.name} — ${l.lumen.toLocaleString('id-ID')} lm</option>`
+      ).join('');
+      lampSelect.value = 'ph-sl-100';
+    }
+
+    function populateLampDropdown() {
+      const select = document.getElementById('inp-lamp');
+      const prevVal = select.value;
+      const filtered = selectedBrand === 'ALL' ? LAMP_DB : LAMP_DB.filter(l => l.brand === selectedBrand);
+      select.innerHTML = filtered.map(lamp =>
+        `<option value="${lamp.id}">[${lamp.brand}] ${lamp.name} — ${lamp.lumen.toLocaleString('id-ID')} lm (${lamp.ip})</option>`
+      ).join('');
+      document.getElementById('lamp-count-label').textContent = `${filtered.length} varian`;
+      if (filtered.some(l => l.id === prevVal)) select.value = prevVal;
+      else if (filtered.some(l => l.id === 'ph-hb-100')) select.value = 'ph-hb-100';
+    }
+
+    function populateGlossary() {
+      document.getElementById('glossary-tbody').innerHTML = GLOSSARY_DB.map(([sym, name, unit, desc]) => `
+        <tr class="hover:bg-slate-50 transition">
+          <td class="px-4 py-2.5 font-mono font-bold text-navy-900">${sym}</td>
+          <td class="px-4 py-2.5 font-semibold text-slate-700">${name}</td>
+          <td class="px-4 py-2.5 font-mono text-slate-500">${unit}</td>
+          <td class="px-4 py-2.5 text-slate-600 leading-relaxed">${desc}</td>
+        </tr>
+      `).join('');
+
+      document.getElementById('uf-table-tbody').innerHTML = UF_TABLE.map(row => `
+        <tr class="hover:bg-slate-50">
+          <td class="px-4 py-2 text-slate-700">${row.label}</td>
+          <td class="px-4 py-2 text-right font-bold text-navy-900">${row.uf.toFixed(2)}</td>
+        </tr>
+      `).join('');
+    }
+
+    // 7. TAB STANDAR SNI (INDOOR + PJU)
+    function renderSNITable() {
+      const q = (document.getElementById('sni-search')?.value || '').trim().toLowerCase();
+      const combined = [...SNI_DB, ...PJU_STANDARDS];
+      const filtered = combined.filter(r => {
+        const matchSeg = selectedSniSegment === 'ALL' || r.category === selectedSniSegment;
+        const matchText = !q || r.name.toLowerCase().includes(q) || r.code.toLowerCase().includes(q) || r.std.toLowerCase().includes(q) || r.note.toLowerCase().includes(q);
+        return matchSeg && matchText;
+      });
+      document.getElementById('sni-total-badge').textContent = `${filtered.length} / ${combined.length} Standar`;
+
+      const segColor = {
+        Industrial: 'bg-amber-100 text-amber-800 border-amber-200',
+        Office: 'bg-sky-100 text-sky-800 border-sky-200',
+        Residential: 'bg-emerald-100 text-emerald-800 border-emerald-200',
+        PJU: 'bg-purple-100 text-purple-800 border-purple-200'
+      };
+
+      const tbody = document.getElementById('sni-db-tbody');
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="9" class="px-4 py-8 text-center text-slate-400">Tidak ada standar yang cocok.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = filtered.map(r => `
+        <tr class="hover:bg-slate-50 transition">
+          <td class="px-4 py-2.5 font-mono font-semibold text-slate-600 whitespace-nowrap">${r.code}</td>
+          <td class="px-4 py-2.5 whitespace-nowrap"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${segColor[r.category]}">${r.category}</span></td>
+          <td class="px-4 py-2.5 font-semibold text-navy-900">${r.name}</td>
+          <td class="px-4 py-2.5 text-right font-mono font-bold text-navy-900">${r.lux} lx</td>
+          <td class="px-4 py-2.5 text-right font-mono text-slate-700">${r.u0.toFixed(2)}</td>
+          <td class="px-4 py-2.5 text-right font-mono text-slate-700">${r.lpd !== null ? r.lpd.toFixed(1) + ' W/m²' : '-'}</td>
+          <td class="px-4 py-2.5 text-right font-mono text-slate-600">${r.wp.toFixed(2)} m</td>
+          <td class="px-4 py-2.5 text-slate-600"><span class="font-semibold text-slate-800">${r.std}</span> — ${r.note}</td>
+          <td class="no-print px-4 py-2.5 text-center">
+            <button onclick="useSNIFromTable('${r.id}', '${r.category}')" class="px-3 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-navy-950 font-bold text-[11px] transition shadow-sm">Pakai</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function useSNIFromTable(id, category) {
+      if (category === 'PJU') {
+        const item = PJU_STANDARDS.find(r => r.id === id);
+        if (!item) return;
+        document.getElementById('pju-class').value = item.id;
+        document.getElementById('pju-road-name').value = item.name;
+        switchTab('pju');
+        showToast(`Standar PJU "${item.name}" diterapkan`);
+      } else {
+        const item = SNI_DB.find(r => r.id === id);
+        if (!item) return;
+        document.getElementById('inp-sni').value = item.id;
+        document.getElementById('inp-room-name').value = item.name;
+        switchTab('kalkulator');
+        calculateAndRender();
+        showToast(`Standar "${item.name}" diterapkan`);
+      }
+    }
+
+    // 8. CALCULATE INDOOR ROOM
+    function calculateAndRender() {
+      const roomName = document.getElementById('inp-room-name').value.trim() || 'Ruangan Tanpa Nama';
+      const sni = SNI_DB.find(r => r.id === document.getElementById('inp-sni').value) || SNI_DB[0];
+      const P = Math.max(0.5, parseFloat(document.getElementById('inp-length').value) || 1);
+      const L = Math.max(0.5, parseFloat(document.getElementById('inp-width').value) || 1);
+      const Hm = Math.max(0.5, parseFloat(document.getElementById('inp-height').value) || 1);
+      const lamp = LAMP_DB.find(l => l.id === document.getElementById('inp-lamp').value) || LAMP_DB[0];
+      const MF = parseFloat(document.getElementById('inp-mf').value) || 0.7;
+
+      document.getElementById('sni-meta').innerHTML = `
+        <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 font-medium">${sni.std}</span>
+        <span class="px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 font-mono font-semibold">E: ${sni.lux} lx</span>
+        <span class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 font-mono font-semibold">LPD ≤ ${sni.lpd}</span>
+        <span class="px-2 py-0.5 rounded-md bg-sky-50 text-sky-800 font-mono font-semibold">U₀ ≥ ${sni.u0}</span>
+      `;
+      const efficacy = (lamp.lumen / lamp.watt).toFixed(0);
+      document.getElementById('lamp-svg-container').innerHTML = getLampSVG(lamp);
+      document.getElementById('prev-brand').textContent = lamp.brand;
+      document.getElementById('prev-sku').textContent = lamp.sku;
+      document.getElementById('prev-name').textContent = lamp.name;
+      document.getElementById('prev-cct').textContent = `CCT: ${lamp.cct}`;
+      document.getElementById('prev-beam').textContent = `Beam: ${lamp.beam}`;
+      document.getElementById('prev-dim').textContent = lamp.dim;
+      document.getElementById('lamp-meta').innerHTML = `
+        <div class="bg-slate-800/90 border border-slate-700 rounded-lg p-1 text-center"><span class="block text-[9px] text-slate-400">Efikasi</span><span class="font-mono font-bold text-amber-300">${efficacy} lm/W</span></div>
+        <div class="bg-slate-800/90 border border-slate-700 rounded-lg p-1 text-center"><span class="block text-[9px] text-slate-400">Lumen</span><span class="font-mono font-bold text-white">${lamp.lumen.toLocaleString('id-ID')}</span></div>
+        <div class="bg-slate-800/90 border border-slate-700 rounded-lg p-1 text-center"><span class="block text-[9px] text-slate-400">Proteksi</span><span class="font-mono font-bold text-emerald-300">${lamp.ip}</span></div>
+      `;
+
+      const A = P * L;
+      const k = (P * L) / (Hm * (P + L));
+      const UF = getUF(k);
+      const N_min = Math.max(1, Math.ceil((sni.lux * A) / (lamp.lumen * UF * MF)));
+      const Np = Math.max(1, Math.ceil(Math.sqrt(N_min * P / L)));
+      const Nl = Math.max(1, Math.ceil(N_min / Np));
+      const N_grid = Np * Nl;
+      const luxActual = (N_grid * lamp.lumen * UF * MF) / A;
+      const totalWatt = N_grid * lamp.watt;
+      const lpdActual = totalWatt / A;
+      const currentAmp = totalWatt / (220 * 0.9);
+      const Sp = P / Np, Sl = L / Nl, Wp = Sp / 2, Wl = Sl / 2, SHR = Math.max(Sp, Sl) / Hm;
+      const passLux = luxActual >= sni.lux, passLpd = lpdActual <= sni.lpd, passShr = SHR <= 1.5;
+
+      lastCalc = {
+        roomName, sniName: sni.name, length: P, width: L, height: Hm,
+        lampId: lamp.id, lampName: lamp.name, brand: lamp.brand, ip: lamp.ip,
+        wattPerUnit: lamp.watt, np: Np, nl: Nl, nGrid: N_grid, gridLabel: `${Np}×${Nl}`,
+        luxActual: Math.round(luxActual), luxTarget: sni.lux,
+        lpdActual: parseFloat(lpdActual.toFixed(2)), lpdMax: sni.lpd,
+        totalWatt, passLux, passLpd
+      };
+
+      document.getElementById('val-area').textContent = `${A.toFixed(1)} m²`;
+      document.getElementById('val-k').textContent = k.toFixed(2);
+      document.getElementById('val-uf').textContent = UF.toFixed(2);
+      document.getElementById('val-nmin').textContent = `${N_min} unit`;
+      document.getElementById('kpi-lux-actual').textContent = Math.round(luxActual).toLocaleString('id-ID');
+      document.getElementById('kpi-lux-target').textContent = `${sni.lux} lx`;
+      document.getElementById('badge-lux').textContent = passLux ? 'PASS' : 'FAIL';
+      document.getElementById('badge-lux').className = passLux ? 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700 border border-emerald-200' : 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-700 border border-rose-200';
+      document.getElementById('kpi-lpd-actual').textContent = lpdActual.toFixed(2);
+      document.getElementById('kpi-lpd-max').textContent = `${sni.lpd.toFixed(1)} W/m²`;
+      document.getElementById('badge-lpd').textContent = passLpd ? 'HEMAT OK' : 'BOROS >SNI';
+      document.getElementById('badge-lpd').className = passLpd ? 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700 border border-emerald-200' : 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-300';
+      document.getElementById('badge-grid').textContent = `${Np} × ${Nl}`;
+      document.getElementById('kpi-n-grid').textContent = N_grid;
+      document.getElementById('kpi-total-watt').textContent = `${totalWatt.toLocaleString('id-ID')} W`;
+      document.getElementById('kpi-current').textContent = `${currentAmp.toFixed(2)} A`;
+      document.getElementById('kpi-shr').textContent = SHR.toFixed(2);
+      document.getElementById('badge-shr').textContent = passShr ? 'MERATA' : 'CEK JARAK';
+      document.getElementById('badge-shr').className = passShr ? 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700 border border-emerald-200' : 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-300';
+      document.getElementById('foot-sp').textContent = `${Sp.toFixed(2)} m`;
+      document.getElementById('foot-sl').textContent = `${Sl.toFixed(2)} m`;
+      document.getElementById('foot-wp').textContent = `${Wp.toFixed(2)} m`;
+      document.getElementById('foot-wl').textContent = `${Wl.toFixed(2)} m`;
+      drawLayoutSVG(P, L, Np, Nl, Sp, Sl, Wp, Wl);
+    }
+
+    function drawLayoutSVG(P, L, Np, Nl, Sp, Sl, Wp, Wl) {
+      const svg = document.getElementById('layout-svg');
+      const W = 760, H = 440, padX = 110, padY = 82;
+      const scale = Math.min((W - padX * 2) / P, (H - padY * 2) / L);
+      const rW = P * scale, rH = L * scale, rx = (W - rW) / 2, ry = (H - rH) / 2;
+      const spPx = Sp * scale, slPx = Sl * scale, wpPx = Wp * scale, wlPx = Wl * scale;
+      const glowR = Math.max(18, Math.min(spPx, slPx) * 0.58);
+      const lampR = Math.max(5, Math.min(11, Math.min(spPx, slPx) * 0.14));
+
+      let lightsSVG = '';
+      for (let i = 0; i < Np; i++) {
+        for (let j = 0; j < Nl; j++) {
+          const cx = rx + wpPx + i * spPx, cy = ry + wlPx + j * slPx;
+          lightsSVG += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${glowR.toFixed(1)}" fill="url(#lampGlow)" />
+            <circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${(lampR + 2).toFixed(1)}" fill="#0b1523" stroke="#fbbf24" stroke-width="1.5" />
+            <circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${Math.max(2.5, lampR * 0.55).toFixed(1)}" fill="#fef3c7" />`;
+        }
+      }
+
+      svg.innerHTML = `
+        <defs><radialGradient id="lampGlow" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#fbbf24" stop-opacity="0.48" /><stop offset="55%" stop-color="#f59e0b" stop-opacity="0.16" /><stop offset="100%" stop-color="#f59e0b" stop-opacity="0" /></radialGradient></defs>
+        <rect x="${rx}" y="${ry}" width="${rW}" height="${rH}" rx="4" fill="#132238" stroke="#64748b" stroke-width="2.5" />
+        ${lightsSVG}
+        <line x1="${rx}" y1="${ry - 26}" x2="${rx + rW}" y2="${ry - 26}" stroke="#38bdf8" stroke-width="1.5" />
+        <rect x="${rx + rW / 2 - 46}" y="${ry - 37}" width="92" height="20" rx="6" fill="#0b1523" stroke="#38bdf8" stroke-width="1" />
+        <text x="${rx + rW / 2}" y="${ry - 23}" text-anchor="middle" fill="#38bdf8" font-size="11" font-weight="700" font-family="monospace">P = ${P.toFixed(1)} m</text>
+        <line x1="${rx - 26}" y1="${ry}" x2="${rx - 26}" y2="${ry + rH}" stroke="#38bdf8" stroke-width="1.5" />
+        <g transform="translate(${rx - 28}, ${ry + rH / 2}) rotate(-90)">
+          <rect x="-46" y="-11" width="92" height="20" rx="6" fill="#0b1523" stroke="#38bdf8" stroke-width="1" />
+          <text x="0" y="3" text-anchor="middle" fill="#38bdf8" font-size="11" font-weight="700" font-family="monospace">L = ${L.toFixed(1)} m</text>
+        </g>
+        <rect x="${W / 2 - 90}" y="${ry + rH + 18}" width="180" height="24" rx="12" fill="#0f1c2e" stroke="#475569" stroke-width="1" />
+        <text x="${W / 2}" y="${ry + rH + 34}" text-anchor="middle" fill="#e2e8f0" font-size="11" font-weight="600" font-family="monospace">Formasi: ${Np} × ${Nl} = ${Np * Nl} Unit</text>
+      `;
+    }
+
+    // 9. CALCULATE & RENDER PJU (SNI 7391:2008)
+    function calculateAndRenderPJU() {
+      const roadName = document.getElementById('pju-road-name').value.trim() || 'Ruas Jalan PJU';
+      const cls = PJU_STANDARDS.find(c => c.id === document.getElementById('pju-class').value) || PJU_STANDARDS[2];
+      const roadLen = Math.max(10, parseFloat(document.getElementById('pju-length').value) || 300);
+      const roadW = Math.max(2, parseFloat(document.getElementById('pju-width').value) || 8);
+      const poleH = Math.max(4, parseFloat(document.getElementById('pju-height').value) || 9);
+      const arr = document.getElementById('pju-arrangement').value;
+      const lamp = PJU_LAMP_DB.find(l => l.id === document.getElementById('pju-lamp').value) || PJU_LAMP_DB[1];
+      const MF = parseFloat(document.getElementById('pju-mf').value) || 0.70;
+      const CU = 0.40;
+
+      document.getElementById('pju-class-meta').innerHTML = `
+        <span class="px-2 py-0.5 rounded-md bg-purple-50 text-purple-800 font-medium">${cls.std}</span>
+        <span class="px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 font-mono font-semibold">E: ${cls.lux} lx</span>
+        <span class="px-2 py-0.5 rounded-md bg-sky-50 text-sky-800 font-mono font-semibold">U₀ ≥ ${cls.u0}</span>
+      `;
+      document.getElementById('pju-svg-preview').innerHTML = getStreetLightSVG(lamp);
+      document.getElementById('pju-prev-brand').textContent = lamp.brand;
+      document.getElementById('pju-prev-ip').textContent = lamp.ip;
+      document.getElementById('pju-prev-name').textContent = lamp.name;
+      document.getElementById('pju-prev-specs').innerHTML = `
+        <div>Daya: ${lamp.watt} W | Lumen: ${lamp.lumen.toLocaleString('id-ID')} lm</div>
+        <div>Efikasi: ${(lamp.lumen / lamp.watt).toFixed(0)} lm/W | CCT: ${lamp.cct}</div>
+      `;
+
+      // Base spacing per luminaire S = (Phi * CU * MF) / (E * W)
+      const factorArr = arr === 'opposite' ? 2 : 1;
+      const spacingBase = (lamp.lumen * CU * MF) / (cls.lux * roadW);
+      const spacingDesign = Math.max(8, Math.floor(spacingBase * factorArr));
+      const polesPerSide = Math.ceil(roadLen / spacingDesign) + 1;
+      const totalLamps = arr === 'opposite' ? polesPerSide * 2 : polesPerSide;
+      const totalPoles = totalLamps;
+      const luxActual = (lamp.lumen * CU * MF * factorArr) / (roadW * spacingDesign);
+      const ratioSH = spacingDesign / poleH;
+      const totalWatt = totalLamps * lamp.watt;
+      const currentAmp = totalWatt / (220 * 0.9);
+
+      const passLux = luxActual >= cls.lux;
+      const passRatio = ratioSH <= 4.5;
+
+      const arrLabel = arr === 'single' ? '1 Sisi' : (arr === 'staggered' ? 'Zig-Zag' : 'Berhadapan');
+      lastPjuCalc = {
+        roomName: roadName,
+        sniName: `${cls.name} (PJU)`,
+        length: roadLen, width: roadW, height: poleH,
+        lampId: lamp.id, lampName: lamp.name, brand: lamp.brand, ip: lamp.ip,
+        wattPerUnit: lamp.watt, np: totalLamps, nl: 1, nGrid: totalLamps, gridLabel: arrLabel,
+        luxActual: parseFloat(luxActual.toFixed(1)), luxTarget: cls.lux,
+        lpdActual: 0, lpdMax: 0, totalWatt, passLux, passLpd: true
+      };
+
+      document.getElementById('pju-kpi-spacing').textContent = spacingDesign;
+      document.getElementById('pju-kpi-sh').textContent = ratioSH.toFixed(1);
+      document.getElementById('pju-badge-ratio').textContent = passRatio ? 'IDEAL' : 'CEK S/H';
+      document.getElementById('pju-badge-ratio').className = passRatio ? 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700 border border-emerald-200' : 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-300';
+      document.getElementById('pju-kpi-qty').textContent = totalLamps;
+      document.getElementById('pju-kpi-poles').textContent = `${totalPoles} tiang (${arrLabel})`;
+      document.getElementById('pju-kpi-lux').textContent = luxActual.toFixed(1);
+      document.getElementById('pju-kpi-target-lux').textContent = `${cls.lux} lx`;
+      document.getElementById('pju-badge-lux').textContent = passLux ? 'PASS' : 'FAIL';
+      document.getElementById('pju-badge-lux').className = passLux ? 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700 border border-emerald-200' : 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-700 border border-rose-200';
+      document.getElementById('pju-kpi-watt').textContent = totalWatt.toLocaleString('id-ID');
+      document.getElementById('pju-kpi-amp').textContent = `${currentAmp.toFixed(2)} A`;
+
+      drawPJULayoutSVG(arr, spacingDesign, roadW);
+    }
+
+    function drawPJULayoutSVG(arr, spacing, roadW) {
+      const svg = document.getElementById('pju-layout-svg');
+      const roadX = 60, roadY = 85, roadLenPx = 640, roadWPx = 110;
+      const count = 4;
+      const step = roadLenPx / count;
+
+      let polesSVG = '';
+      for (let i = 0; i <= count; i++) {
+        const x = roadX + i * step;
+        if (arr === 'single' || arr === 'opposite') {
+          polesSVG += `<circle cx="${x}" cy="${roadY + roadWPx + 8}" r="42" fill="url(#pjuGlow)" />
+            <circle cx="${x}" cy="${roadY + roadWPx + 8}" r="6" fill="#0b1523" stroke="#fbbf24" stroke-width="2" />
+            <circle cx="${x}" cy="${roadY + roadWPx + 8}" r="2.5" fill="#fef3c7" />`;
+        }
+        if (arr === 'opposite') {
+          polesSVG += `<circle cx="${x}" cy="${roadY - 8}" r="42" fill="url(#pjuGlow)" />
+            <circle cx="${x}" cy="${roadY - 8}" r="6" fill="#0b1523" stroke="#fbbf24" stroke-width="2" />
+            <circle cx="${x}" cy="${roadY - 8}" r="2.5" fill="#fef3c7" />`;
+        }
+        if (arr === 'staggered') {
+          const isTop = i % 2 === 1;
+          const cy = isTop ? roadY - 8 : roadY + roadWPx + 8;
+          polesSVG += `<circle cx="${x}" cy="${cy}" r="44" fill="url(#pjuGlow)" />
+            <circle cx="${x}" cy="${cy}" r="6" fill="#0b1523" stroke="#fbbf24" stroke-width="2" />
+            <circle cx="${x}" cy="${cy}" r="2.5" fill="#fef3c7" />`;
+        }
+      }
+
+      svg.innerHTML = `
+        <defs><radialGradient id="pjuGlow" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#fbbf24" stop-opacity="0.52" /><stop offset="100%" stop-color="#f59e0b" stop-opacity="0" /></radialGradient></defs>
+        <!-- Asphalt Road -->
+        <rect x="${roadX}" y="${roadY}" width="${roadLenPx}" height="${roadWPx}" rx="4" fill="#1e293b" stroke="#64748b" stroke-width="2" />
+        <!-- Road Centerline -->
+        <line x1="${roadX + 12}" y1="${roadY + roadWPx / 2}" x2="${roadX + roadLenPx - 12}" y2="${roadY + roadWPx / 2}" stroke="#94a3b8" stroke-width="2" stroke-dasharray="16 12" />
+        <!-- Poles -->
+        ${polesSVG}
+        <!-- Spacing Callout -->
+        <line x1="${roadX}" y1="${roadY + roadWPx + 36}" x2="${roadX + step}" y2="${roadY + roadWPx + 36}" stroke="#38bdf8" stroke-width="1.8" />
+        <line x1="${roadX}" y1="${roadY + roadWPx + 28}" x2="${roadX}" y2="${roadY + roadWPx + 44}" stroke="#38bdf8" stroke-width="1.5" />
+        <line x1="${roadX + step}" y1="${roadY + roadWPx + 28}" x2="${roadX + step}" y2="${roadY + roadWPx + 44}" stroke="#38bdf8" stroke-width="1.5" />
+        <rect x="${roadX + step / 2 - 44}" y="${roadY + roadWPx + 26}" width="88" height="20" rx="6" fill="#0b1523" stroke="#38bdf8" stroke-width="1" />
+        <text x="${roadX + step / 2}" y="${roadY + roadWPx + 40}" text-anchor="middle" fill="#38bdf8" font-size="11" font-weight="700" font-family="monospace">S = ${spacing} m</text>
+        <!-- Road Width Label -->
+        <text x="${roadX - 10}" y="${roadY + roadWPx / 2 + 4}" text-anchor="end" fill="#cbd5e1" font-size="11" font-weight="700" font-family="monospace">W=${roadW}m</text>
+      `;
+    }
+
+    // 10. PROJECT BOM LOGIC
+    function addRoomToBOM() {
+      if (!lastCalc) return;
+      projectRooms.push({ uid: nextUid++, ...lastCalc });
+      updateBOMBadge();
+      showToast(`"${lastCalc.roomName}" ditambahkan ke Rekap BOM`);
+    }
+
+    function addPJUToBOM() {
+      if (!lastPjuCalc) return;
+      projectRooms.push({ uid: nextUid++, ...lastPjuCalc });
+      updateBOMBadge();
+      showToast(`Ruas PJU "${lastPjuCalc.roomName}" ditambahkan ke Rekap BOM`);
+    }
+
+    function deleteRoom(uid) {
+      projectRooms = projectRooms.filter(r => r.uid !== uid);
+      updateBOMBadge();
+      renderBOM();
+    }
+
+    function clearAllRooms() {
+      projectRooms = [];
+      updateBOMBadge();
+      renderBOM();
+      showToast('Daftar proyek dikosongkan');
+    }
+
+    function updateBOMBadge() {
+      document.getElementById('bom-badge').textContent = projectRooms.length;
+      saveData();
+    }
+
+    function updateUnitPrice(lampId, value) {
+      unitPrices[lampId] = Math.max(0, parseFloat(value) || 0);
+      saveData();
+      renderBOM();
+    }
+
+    function renderBOM() {
+      const roomsBody = document.getElementById('bom-rooms-tbody');
+      if (projectRooms.length === 0) {
+        roomsBody.innerHTML = `<tr><td colspan="11" class="px-4 py-8 text-center text-slate-400">Belum ada ruangan atau ruas PJU ditambahkan.</td></tr>`;
+      } else {
+        roomsBody.innerHTML = projectRooms.map((r, i) => `
+          <tr class="hover:bg-slate-50 transition">
+            <td class="px-4 py-2.5 font-mono text-slate-500">${i + 1}</td>
+            <td class="px-4 py-2.5 font-semibold text-navy-900">${escapeHTML(r.roomName)}</td>
+            <td class="px-4 py-2.5 text-slate-600">${r.sniName}</td>
+            <td class="px-4 py-2.5 font-mono text-slate-600">${r.length}×${r.width}×${r.height}</td>
+            <td class="px-4 py-2.5 text-slate-700"><span class="font-semibold">[${r.brand}]</span> ${r.lampName}</td>
+            <td class="px-4 py-2.5 text-center font-mono">${r.gridLabel || (r.np + '×' + r.nl)}</td>
+            <td class="px-4 py-2.5 text-right font-mono font-bold">${r.nGrid}</td>
+            <td class="px-4 py-2.5 text-right font-mono">${r.luxActual} lx</td>
+            <td class="px-4 py-2.5 text-right font-mono">${r.totalWatt.toLocaleString('id-ID')}</td>
+            <td class="px-4 py-2.5 text-center">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${r.passLux ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-800'}">
+                ${r.passLux ? 'PASS' : 'LOW'}
+              </span>
+            </td>
+            <td class="no-print px-4 py-2.5 text-center">
+              <button onclick="deleteRoom(${r.uid})" class="text-rose-500 hover:text-rose-700 font-bold px-2 py-1 rounded hover:bg-rose-50">Hapus</button>
+            </td>
+          </tr>
+        `).join('');
+      }
+
+      const grouped = {};
+      let totalUnits = 0, totalWatt = 0;
+      projectRooms.forEach(r => {
+        totalUnits += r.nGrid;
+        totalWatt += r.totalWatt;
+        if (!grouped[r.lampId]) {
+          grouped[r.lampId] = { lampId: r.lampId, brand: r.brand, lampName: r.lampName, ip: r.ip, wattPerUnit: r.wattPerUnit, qty: 0, watt: 0 };
+        }
+        grouped[r.lampId].qty += r.nGrid;
+        grouped[r.lampId].watt += r.totalWatt;
+      });
+
+      const items = Object.values(grouped);
+      let grandTotalCost = 0;
+      const matBody = document.getElementById('bom-material-tbody');
+      if (items.length === 0) {
+        matBody.innerHTML = `<tr><td colspan="9" class="px-4 py-8 text-center text-slate-400">Belum ada rekap material.</td></tr>`;
+      } else {
+        matBody.innerHTML = items.map((item, idx) => {
+          const price = unitPrices[item.lampId] || 0;
+          const subtotal = price * item.qty;
+          grandTotalCost += subtotal;
+          return `
+            <tr class="hover:bg-slate-50 transition">
+              <td class="px-4 py-2.5 font-mono text-slate-500">${idx + 1}</td>
+              <td class="px-4 py-2.5 font-semibold text-slate-700">${item.brand}</td>
+              <td class="px-4 py-2.5 font-medium text-navy-900">${item.lampName}</td>
+              <td class="px-4 py-2.5 text-center font-mono text-slate-600">${item.ip}</td>
+              <td class="px-4 py-2.5 text-right font-mono">${item.wattPerUnit} W</td>
+              <td class="px-4 py-2.5 text-right font-mono font-bold text-navy-900">${item.qty}</td>
+              <td class="px-4 py-2.5 text-right font-mono">${item.watt.toLocaleString('id-ID')} W</td>
+              <td class="px-4 py-2.5 text-right">
+                <input type="number" min="0" step="10000" value="${price}" onchange="updateUnitPrice('${item.lampId}', this.value)"
+                  class="w-32 px-2 py-1 text-right font-mono text-xs rounded-lg border border-slate-300 bg-amber-50/60 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500" />
+              </td>
+              <td class="px-4 py-2.5 text-right font-mono font-bold text-navy-900">${formatRupiah(subtotal)}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      const totalAmp = totalWatt / (220 * 0.9);
+      document.getElementById('bom-total-rooms').textContent = projectRooms.length;
+      document.getElementById('bom-total-units').textContent = totalUnits;
+      document.getElementById('bom-total-watt').textContent = `${totalWatt.toLocaleString('id-ID')} W`;
+      document.getElementById('bom-total-amp').textContent = `${totalAmp.toFixed(2)} A`;
+      document.getElementById('bom-total-cost').textContent = formatRupiah(grandTotalCost);
+      document.getElementById('foot-bom-qty').textContent = totalUnits;
+      document.getElementById('foot-bom-watt').textContent = `${totalWatt.toLocaleString('id-ID')} W`;
+      document.getElementById('foot-bom-cost').textContent = formatRupiah(grandTotalCost);
+    }
+
+    function exportBOMtoCSV() {
+      if (projectRooms.length === 0) { showToast('Tidak ada data BOM untuk diekspor'); return; }
+      const csvText = t => `"${String(t).replace(/"/g, '""')}"`;
+      const rows = [['No', 'Nama Area/Ruas', 'Standar', 'Dimensi(m)', 'Merek', 'Produk Lampu', 'Pola', 'Qty', 'Lux Aktual', 'Total Daya(W)', 'Est. Harga Satuan(Rp)', 'Subtotal(Rp)']];
+      projectRooms.forEach((r, i) => {
+        const price = unitPrices[r.lampId] || 0;
+        rows.push([i + 1, csvText(r.roomName), csvText(r.sniName), `${r.length}x${r.width}x${r.height}`, r.brand, csvText(r.lampName), r.gridLabel || `${r.np}x${r.nl}`, r.nGrid, r.luxActual, r.totalWatt, price, price * r.nGrid]);
+      });
+      const blob = new Blob(['\uFEFF' + rows.map(r => r.join(',')).join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'LuxCalc_SNI_Rekap_BOM.csv';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+      showToast('File CSV berhasil diunduh');
+    }
+
+    function printReport() {
+      document.getElementById('print-date').textContent = 'Dicetak: ' + new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+      window.print();
+    }
+
+    // 11. BOOTSTRAP
+    window.addEventListener('DOMContentLoaded', () => {
+      populateSNIDropdown();
+      populatePJUDropdowns();
+      populateLampDropdown();
+      populateGlossary();
+      loadData();
+      renderSNITable();
+      updateBOMBadge();
+
+      document.getElementById('sni-search').addEventListener('input', renderSNITable);
+      document.querySelectorAll('.sni-seg-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectedSniSegment = btn.dataset.seg;
+          document.querySelectorAll('.sni-seg-btn').forEach(b => {
+            b.className = b === btn
+              ? 'sni-seg-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-navy-900 text-white border border-navy-900'
+              : 'sni-seg-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200';
+          });
+          renderSNITable();
+        });
+      });
+
+      ['inp-room-name', 'inp-sni', 'inp-length', 'inp-width', 'inp-height', 'inp-lamp', 'inp-mf'].forEach(id => {
+        document.getElementById(id).addEventListener('input', calculateAndRender);
+        document.getElementById(id).addEventListener('change', calculateAndRender);
+      });
+
+      ['pju-road-name', 'pju-class', 'pju-length', 'pju-width', 'pju-height', 'pju-arrangement', 'pju-lamp', 'pju-mf'].forEach(id => {
+        document.getElementById(id).addEventListener('input', calculateAndRenderPJU);
+        document.getElementById(id).addEventListener('change', calculateAndRenderPJU);
+      });
+
+      document.querySelectorAll('.brand-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectedBrand = btn.dataset.brand;
+          document.querySelectorAll('.brand-btn').forEach(b => {
+            b.className = b === btn
+              ? 'brand-btn py-1.5 rounded-lg text-[11px] font-semibold bg-navy-900 text-white border border-navy-900'
+              : 'brand-btn py-1.5 rounded-lg text-[11px] font-semibold bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200';
+          });
+          populateLampDropdown();
+          calculateAndRender();
+        });
+      });
+
+      calculateAndRender();
+      calculateAndRenderPJU();
+    });
+  </script>
+</body>
+</html>

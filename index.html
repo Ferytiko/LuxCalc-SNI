@@ -111,7 +111,7 @@
           <div>
             <div class="flex items-center gap-2">
               <h1 class="text-lg font-extrabold tracking-tight leading-none">LuxCalc <span class="text-amber-400">SNI</span></h1>
-              <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">v2.0 • Indoor &amp; PJU</span>
+              <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">v3.0 • Indoor &amp; PJU</span>
             </div>
             <p class="text-xs text-slate-400 mt-0.5">Kalkulator Pencahayaan Ruangan (SNI 6197:2020) &amp; Lampu Jalan / PJU (SNI 7391:2008)</p>
           </div>
@@ -166,7 +166,7 @@
           <p class="text-xs text-slate-600 mt-0.5">Referensi Standar: SNI 6197:2020 (Ruangan) • SNI 7391:2008 (PJU / Jalan Umum) • PUIL 2020</p>
         </div>
         <div class="text-right text-xs text-slate-600">
-          <p class="font-semibold text-navy-900">LuxCalc SNI v2.0</p>
+          <p class="font-semibold text-navy-900">LuxCalc SNI v3.0</p>
           <p id="print-date"></p>
         </div>
       </div>
@@ -815,7 +815,7 @@
 
   <footer class="no-print bg-white border-t border-slate-200 py-4 mt-8">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
-      <span><strong>LuxCalc SNI v2.0</strong> — Kalkulator Pencahayaan Gedung &amp; PJU</span>
+      <span><strong>LuxCalc SNI v3.0</strong> — Kalkulator Pencahayaan Gedung &amp; PJU</span>
       <span>Acuan: SNI 6197:2020 • SNI 7391:2008 • PUIL 2020 • ISO 8995-1</span>
     </div>
   </footer>
@@ -826,47 +826,47 @@
   <script>
     // 1. DATABASE STANDAR SNI 6197:2020 (27 RUANGAN) + SNI 7391:2008 (6 PJU)
     const SNI_DB = [
-      { id: 'ind-1',  code: 'SNI-IND-01', category: 'Industrial', name: 'Gudang Umum (Warehouse)', lux: 150, lpd: 5.0,  u0: 0.40, wp: 0.00, std: 'SNI 6197:2020', note: 'Area penyimpanan/rak umum' },
+      { id: 'ind-1',  code: 'SNI-IND-01', category: 'Industrial', name: 'Gudang Umum (Warehouse)', lux: 150, lpd: 4.84,  u0: 0.40, wp: 0.00, std: 'SNI 6197:2020', note: 'Area penyimpanan/rak umum' },
       { id: 'ind-2',  code: 'SNI-IND-02', category: 'Industrial', name: 'Gudang Packing / Pengiriman', lux: 300, lpd: 8.0,  u0: 0.50, wp: 0.75, std: 'SNI 6197:2020', note: 'Area sortir & pelabelan barang' },
       { id: 'ind-3',  code: 'SNI-IND-03', category: 'Industrial', name: 'Workshop / Pekerjaan Kasar', lux: 200, lpd: 8.0,  u0: 0.50, wp: 0.75, std: 'SNI 6197:2020', note: 'Las, pemotongan & fabrikasi kasar' },
-      { id: 'ind-4',  code: 'SNI-IND-04', category: 'Industrial', name: 'Workshop / Pekerjaan Sedang', lux: 300, lpd: 11.0, u0: 0.60, wp: 0.75, std: 'SNI 6197:2020', note: 'Bubut, perakitan, maintenance motor' },
-      { id: 'ind-5',  code: 'SNI-IND-05', category: 'Industrial', name: 'Workshop / Pekerjaan Presisi', lux: 500, lpd: 13.0, u0: 0.60, wp: 0.75, std: 'ISO 8995-1',    note: 'Kalibrasi & inspeksi komponen halus' },
+      { id: 'ind-4',  code: 'SNI-IND-04', category: 'Industrial', name: 'Workshop / Pekerjaan Sedang', lux: 500, lpd: 11.0, u0: 0.60, wp: 0.75, std: 'SNI 6197:2020', note: 'Bubut, perakitan, maintenance motor' },
+      { id: 'ind-5',  code: 'SNI-IND-05', category: 'Industrial', name: 'Workshop / Pekerjaan Presisi', lux: 1000, lpd: 13.0, u0: 0.60, wp: 0.75, std: 'ISO 8995-1',    note: 'Kalibrasi & inspeksi komponen halus' },
       { id: 'ind-6',  code: 'SNI-IND-06', category: 'Industrial', name: 'Ruang Panel / Switchgear', lux: 250, lpd: 8.0,  u0: 0.50, wp: 1.00, std: 'PUIL 2020',     note: 'Bidang kerja vertikal pada panel' },
       { id: 'ind-7',  code: 'SNI-IND-07', category: 'Industrial', name: 'Control Room', lux: 500, lpd: 12.0, u0: 0.60, wp: 0.75, std: 'SNI 6197:2020', note: 'Kontrol silau (UGR) untuk operator' },
       { id: 'ind-8',  code: 'SNI-IND-08', category: 'Industrial', name: 'Ruang Pompa / Utilitas', lux: 200, lpd: 7.0,  u0: 0.40, wp: 0.75, std: 'SNI 6197:2020', note: 'Kompresor, boiler & chiller plant' },
-      { id: 'ind-9',  code: 'SNI-IND-09', category: 'Industrial', name: 'Laboratorium / QC', lux: 500, lpd: 13.0, u0: 0.60, wp: 0.85, std: 'SNI 6197:2020', note: 'Pengujian kualitas & warna (CRI ≥ 80)' },
+      { id: 'ind-9',  code: 'SNI-IND-09', category: 'Industrial', name: 'Laboratorium / QC', lux: 500, lpd: 12.16, u0: 0.60, wp: 0.85, std: 'SNI 6197:2020', note: 'Pengujian kualitas & warna (CRI ≥ 80)' },
       { id: 'ind-10', code: 'SNI-IND-10', category: 'Industrial', name: 'Ruang Genset / Trafo', lux: 200, lpd: 7.0,  u0: 0.40, wp: 0.75, std: 'PUIL 2020',     note: 'Direkomendasikan lampu IP65' },
       { id: 'ind-11', code: 'SNI-IND-11', category: 'Industrial', name: 'Loading Dock / Bongkar Muat', lux: 150, lpd: 6.0,  u0: 0.40, wp: 0.00, std: 'ISO 8995-1',    note: 'Akses kendaraan berat & forklift' },
       { id: 'ind-12', code: 'SNI-IND-12', category: 'Industrial', name: 'Ruang Server / Data Center', lux: 500, lpd: 10.0, u0: 0.60, wp: 0.75, std: 'ISO 8995-1',    note: 'Suhu warna netral 4000K–5000K' },
-      { id: 'off-1',  code: 'SNI-OFF-01', category: 'Office', name: 'Ruang Kerja Umum', lux: 350, lpd: 10.0, u0: 0.60, wp: 0.75, std: 'SNI 6197:2020', note: 'Area meja kerja staf administrasi' },
-      { id: 'off-2',  code: 'SNI-OFF-02', category: 'Office', name: 'Ruang Rapat / Meeting', lux: 300, lpd: 10.0, u0: 0.60, wp: 0.75, std: 'SNI 6197:2020', note: 'Dukungan dimming direkomendasikan' },
+      { id: 'off-1',  code: 'SNI-OFF-01', category: 'Office', name: 'Ruang Kerja Umum', lux: 350, lpd: 7.53, u0: 0.60, wp: 0.75, std: 'SNI 6197:2020', note: 'Area meja kerja staf administrasi' },
+      { id: 'off-2',  code: 'SNI-OFF-02', category: 'Office', name: 'Ruang Rapat / Meeting', lux: 300, lpd: 7.53, u0: 0.60, wp: 0.75, std: 'SNI 6197:2020', note: 'Dukungan dimming direkomendasikan' },
       { id: 'off-3',  code: 'SNI-OFF-03', category: 'Office', name: 'Ruang Gambar CAD', lux: 750, lpd: 14.0, u0: 0.70, wp: 0.75, std: 'SNI 6197:2020', note: 'Pencahayaan tinggi tanpa bayangan' },
-      { id: 'off-4',  code: 'SNI-OFF-04', category: 'Office', name: 'Lobby / Resepsionis', lux: 200, lpd: 9.0,  u0: 0.50, wp: 0.00, std: 'SNI 6197:2020', note: 'Area penerimaan tamu utama' },
+      { id: 'off-4',  code: 'SNI-OFF-04', category: 'Office', name: 'Lobby / Resepsionis', lux: 300, lpd: 7.97,  u0: 0.50, wp: 0.00, std: 'SNI 6197:2020', note: 'Area penerimaan tamu utama' },
       { id: 'off-5',  code: 'SNI-OFF-05', category: 'Office', name: 'Koridor & Tangga', lux: 100, lpd: 5.0,  u0: 0.40, wp: 0.00, std: 'SNI 6197:2020', note: 'Jalur sirkulasi & evakuasi' },
-      { id: 'off-6',  code: 'SNI-OFF-06', category: 'Office', name: 'Ruang Arsip / Filling', lux: 150, lpd: 6.0,  u0: 0.40, wp: 0.75, std: 'SNI 6197:2020', note: 'Penyimpanan dokumen fisik' },
-      { id: 'off-7',  code: 'SNI-OFF-07', category: 'Office', name: 'Kantin / Ruang Makan', lux: 200, lpd: 8.0,  u0: 0.40, wp: 0.75, std: 'SNI 6197:2020', note: 'Area istirahat karyawan' },
-      { id: 'off-8',  code: 'SNI-OFF-08', category: 'Office', name: 'Toilet / Lavatory', lux: 150, lpd: 6.0,  u0: 0.40, wp: 0.00, std: 'SNI 6197:2020', note: 'Area basah, min. IP44 disarankan' },
-      { id: 'res-1',  code: 'SNI-RES-01', category: 'Residential', name: 'Ruang Tamu', lux: 150, lpd: 7.0,  u0: 0.40, wp: 0.00, std: 'SNI 6197:2020', note: 'Nuansa hangat 3000K–4000K' },
-      { id: 'res-2',  code: 'SNI-RES-02', category: 'Residential', name: 'Ruang Keluarga', lux: 150, lpd: 7.0,  u0: 0.40, wp: 0.00, std: 'SNI 6197:2020', note: 'Pencahayaan nyaman bebas silau' },
-      { id: 'res-3',  code: 'SNI-RES-03', category: 'Residential', name: 'Dapur / Pantry', lux: 250, lpd: 8.0,  u0: 0.50, wp: 0.85, std: 'SNI 6197:2020', note: 'Efikasi ≥100 lm/W agar hemat LPD' },
-      { id: 'res-4',  code: 'SNI-RES-04', category: 'Residential', name: 'Kamar Tidur', lux: 150, lpd: 7.0,  u0: 0.40, wp: 0.00, std: 'SNI 6197:2020', note: 'Nuansa hangat 3000K relaksasi' },
-      { id: 'res-5',  code: 'SNI-RES-05', category: 'Residential', name: 'Kamar Mandi', lux: 200, lpd: 7.0,  u0: 0.40, wp: 0.00, std: 'SNI 6197:2020', note: 'Gunakan armature tahan lembap' },
-      { id: 'res-6',  code: 'SNI-RES-06', category: 'Residential', name: 'Ruang Belajar / Kerja', lux: 300, lpd: 9.0,  u0: 0.50, wp: 0.75, std: 'SNI 6197:2020', note: 'Fokus visual tinggi' },
-      { id: 'res-7',  code: 'SNI-RES-07', category: 'Residential', name: 'Garasi / Carport', lux: 100, lpd: 5.0,  u0: 0.40, wp: 0.00, std: 'SNI 6197:2020', note: 'Pencahayaan akses parkir' }
+      { id: 'off-6',  code: 'SNI-OFF-06', category: 'Office', name: 'Ruang Arsip / Filling', lux: 150, lpd: 3.88,  u0: 0.40, wp: 0.75, std: 'SNI 6197:2020', note: 'Penyimpanan dokumen fisik' },
+      { id: 'off-7',  code: 'SNI-OFF-07', category: 'Office', name: 'Kantin / Ruang Makan', lux: 200, lpd: 4.31,  u0: 0.40, wp: 0.75, std: 'SNI 6197:2020', note: 'Area istirahat karyawan' },
+      { id: 'off-8',  code: 'SNI-OFF-08', category: 'Office', name: 'Toilet / Lavatory', lux: 200, lpd: 6.0,  u0: 0.40, wp: 0.00, std: 'SNI 6197:2020', note: 'Area basah, min. IP44 disarankan' },
+      { id: 'res-1',  code: 'SNI-RES-01', category: 'Residential', name: 'Ruang Tamu', lux: 150, lpd: 4.41,  u0: 0.40, wp: 0.00, std: 'SNI 6197:2020', note: 'Nuansa hangat 3000K–4000K' },
+      { id: 'res-2',  code: 'SNI-RES-02', category: 'Residential', name: 'Ruang Keluarga', lux: 150, lpd: 4.41,  u0: 0.40, wp: 0.00, std: 'SNI 6197:2020', note: 'Pencahayaan nyaman bebas silau' },
+      { id: 'res-3',  code: 'SNI-RES-03', category: 'Residential', name: 'Dapur / Pantry', lux: 250, lpd: 7.53,  u0: 0.50, wp: 0.85, std: 'SNI 6197:2020', note: 'Efikasi ≥100 lm/W agar hemat LPD' },
+      { id: 'res-4',  code: 'SNI-RES-04', category: 'Residential', name: 'Kamar Tidur', lux: 150, lpd: 6.35,  u0: 0.40, wp: 0.00, std: 'SNI 6197:2020', note: 'Nuansa hangat 3000K relaksasi' },
+      { id: 'res-5',  code: 'SNI-RES-05', category: 'Residential', name: 'Kamar Mandi', lux: 200, lpd: 6.78,  u0: 0.40, wp: 0.00, std: 'SNI 6197:2020', note: 'Gunakan armature tahan lembap' },
+      { id: 'res-6',  code: 'SNI-RES-06', category: 'Residential', name: 'Ruang Belajar / Kerja', lux: 350, lpd: 7.53,  u0: 0.50, wp: 0.75, std: 'SNI 6197:2020', note: 'Fokus visual tinggi' },
+      { id: 'res-7',  code: 'SNI-RES-07', category: 'Residential', name: 'Garasi / Carport', lux: 100, lpd: 1.4,  u0: 0.40, wp: 0.00, std: 'SNI 6197:2020', note: 'Pencahayaan akses parkir' }
     ];
 
     const PJU_STANDARDS = [
-      { id: 'pju-1', code: 'SNI-PJU-01', category: 'PJU', name: 'Trotoar / Pejalan Kaki', lux: 3,  u0: 0.10, wp: 0.00, lpd: null, std: 'SNI 7391:2008', note: 'Jalur pedestrian & taman kota' },
-      { id: 'pju-2', code: 'SNI-PJU-02', category: 'PJU', name: 'Jalan Lokal / Perumahan', lux: 5,  u0: 0.20, wp: 0.00, lpd: null, std: 'SNI 7391:2008', note: 'Kecepatan rendah / komplek' },
-      { id: 'pju-3', code: 'SNI-PJU-03', category: 'PJU', name: 'Jalan Kolektor / Kawasan Industri', lux: 10, u0: 0.25, wp: 0.00, lpd: null, std: 'SNI 7391:2008', note: 'Akses pabrik & logistik berat' },
-      { id: 'pju-4', code: 'SNI-PJU-04', category: 'PJU', name: 'Jalan Arteri Primer', lux: 15, u0: 0.25, wp: 0.00, lpd: null, std: 'SNI 7391:2008', note: 'Lalu lintas utama antarkota' },
-      { id: 'pju-5', code: 'SNI-PJU-05', category: 'PJU', name: 'Jalan Arteri / Protokol Utama', lux: 20, u0: 0.30, wp: 0.00, lpd: null, std: 'SNI 7391:2008', note: 'Kepadatan lalu lintas tinggi' },
-      { id: 'pju-6', code: 'SNI-PJU-06', category: 'PJU', name: 'Persimpangan / Simpang Susun', lux: 25, u0: 0.35, wp: 0.00, lpd: null, std: 'SNI 7391:2008', note: 'Area konflik & penyeberangan' }
+      { id: 'pju-1', code: 'SNI-PJU-01', category: 'PJU', name: 'Trotoar / Pejalan Kaki', lux: 3,  u0: 0.1, wp: 0.00, lpd: null, std: 'SNI 7391:2008', note: 'Jalur pedestrian & taman kota' },
+      { id: 'pju-2', code: 'SNI-PJU-02', category: 'PJU', name: 'Jalan Lokal / Perumahan', lux: 5,  u0: 0.1, wp: 0.00, lpd: null, std: 'SNI 7391:2008', note: 'Kecepatan rendah / komplek' },
+      { id: 'pju-3', code: 'SNI-PJU-03', category: 'PJU', name: 'Jalan Kolektor / Kawasan Industri', lux: 7, u0: 0.14, wp: 0.00, lpd: null, std: 'SNI 7391:2008', note: 'Akses pabrik & logistik berat' },
+      { id: 'pju-4', code: 'SNI-PJU-04', category: 'PJU', name: 'Jalan Arteri Primer', lux: 15, u0: 0.14, wp: 0.00, lpd: null, std: 'SNI 7391:2008', note: 'Lalu lintas utama antarkota' },
+      { id: 'pju-5', code: 'SNI-PJU-05', category: 'PJU', name: 'Jalan Arteri / Protokol Utama', lux: 20, u0: 0.2, wp: 0.00, lpd: null, std: 'SNI 7391:2008', note: 'Kepadatan lalu lintas tinggi' },
+      { id: 'pju-6', code: 'SNI-PJU-06', category: 'PJU', name: 'Persimpangan / Simpang Susun', lux: 25, u0: 0.2, wp: 0.00, lpd: null, std: 'SNI 7391:2008', note: 'Area konflik & penyeberangan' }
     ];
 
     // 2. DATABASE KATALOG LAMPU INDOOR (29) + STREET LIGHT PJU (6)
     const LAMP_DB = [
-      { id: 'ph-hb-60',  brand: 'Philips',   sku: 'BY239P G2 60W',  shape: 'ufo',       name: 'SmartBright Highbay BY239P G2 60W',  watt: 60,  lumen: 8000,  ip: 'IP65', cct: '6500K', beam: '110°', dim: 'Ø270×125 mm', price: 750000 },
+      { id: 'ph-hb-60',  brand: 'Philips',   sku: 'BY239P G2 60W',  shape: 'ufo',       name: 'SmartBright Highbay BY239P G2 60W',  watt: 60,  lumen: 7800,  ip: 'IP65', cct: '6500K', beam: '110°', dim: 'Ø270×125 mm', price: 750000 },
       { id: 'ph-hb-100', brand: 'Philips',   sku: 'BY239P G2 100W', shape: 'ufo',       name: 'SmartBright Highbay BY239P G2 100W', watt: 100, lumen: 13000, ip: 'IP65', cct: '6500K', beam: '110°', dim: 'Ø320×140 mm', price: 1050000 },
       { id: 'ph-hb-150', brand: 'Philips',   sku: 'BY239P G2 150W', shape: 'ufo',       name: 'SmartBright Highbay BY239P G2 150W', watt: 150, lumen: 19500, ip: 'IP65', cct: '6500K', beam: '110°', dim: 'Ø360×150 mm', price: 1350000 },
       { id: 'ph-hb-200', brand: 'Philips',   sku: 'BY239P G2 200W', shape: 'ufo',       name: 'SmartBright Highbay BY239P G2 200W', watt: 200, lumen: 26000, ip: 'IP65', cct: '6500K', beam: '110°', dim: 'Ø400×160 mm', price: 1750000 },
@@ -1399,7 +1399,7 @@
         lampId: lamp.id, lampName: lamp.name, brand: lamp.brand, ip: lamp.ip,
         wattPerUnit: lamp.watt, np: totalLamps, nl: 1, nGrid: totalLamps, gridLabel: arrLabel,
         luxActual: parseFloat(luxActual.toFixed(1)), luxTarget: cls.lux,
-        lpdActual: 0, lpdMax: 0, totalWatt, passLux, passLpd: true
+        spacing: spacingDesign, arr, lpdActual: 0, lpdMax: 0, totalWatt, passLux, passLpd: true
       };
 
       document.getElementById('pju-kpi-spacing').textContent = spacingDesign;
@@ -1655,5 +1655,82 @@
       calculateAndRenderPJU();
     });
   </script>
+<style>
+#v3m{position:fixed;inset:0;z-index:200;background:#0b1523;display:flex;flex-wrap:wrap;gap:16px;align-content:center;justify-content:center;padding:16px}
+#v3m h2{width:100%;text-align:center;color:#fbbf24;font-size:22px;font-weight:800}
+#v3m button{width:260px;background:#fff;color:#0f172a;border-radius:16px;padding:24px;font-weight:800}
+#v3bar{position:fixed;left:8px;right:8px;bottom:8px;z-index:100;display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}main{padding-bottom:90px!important}
+#v3bar button,.rb button{background:#f59e0b;color:#0b1523;font-weight:700;border-radius:10px;padding:10px 14px}
+#rpt{display:none;position:fixed;inset:0;z-index:150;overflow:auto;background:#fff;color:#0f172a;padding:20px;font-size:13px;line-height:1.55}
+#rpt>div{max-width:780px;margin:auto}#rpt h1{font-size:26px;font-weight:800}#rpt h3{font-size:15px;font-weight:800;margin:18px 0 6px;border-bottom:2px solid #f59e0b}
+#rpt table{width:100%;border-collapse:collapse}#rpt td,#rpt th{border:1px solid #cbd5e1;padding:4px 7px;text-align:left}
+.rf{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin:10px 0}.rf input,.rf select{width:100%;border:1px solid #94a3b8;border-radius:6px;padding:4px}
+.sc{overflow-x:auto}
+@media print{body>*:not(#rpt){display:none!important}#rpt{display:block!important;position:static;padding:0}.rb,.rf{display:none!important}#rpt svg,#rpt tr{break-inside:avoid}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style>
+<div id="v3m"><section><b class="tag">SNI 6197 • SNI 7391 • PUIL</b><h1>Desain pencahayaan <span>gedung, gudang & jalan</span></h1><p>Estimasi awal jumlah lampu, denah titik, MCB, kabel, energi, dan laporan PDF, dengan rumus yang bisa diperiksa.</p><svg viewBox="0 0 760 270" role="img" aria-label="Gudang, gedung, dan lampu jalan" style="width:100%"><path d="M30 235V75L200 25l170 50v160z" fill="#16263d" stroke="#38bdf8" stroke-width="2"/><path d="M80 92l-30 143h60z" fill="#fde68a" opacity=".16"/><circle cx="80" cy="92" r="6" fill="#fde68a"/><path d="M160 92l-30 143h60z" fill="#fde68a" opacity=".16"/><circle cx="160" cy="92" r="6" fill="#fde68a"/><path d="M240 92l-30 143h60z" fill="#fde68a" opacity=".16"/><circle cx="240" cy="92" r="6" fill="#fde68a"/><path d="M320 92l-30 143h60z" fill="#fde68a" opacity=".16"/><circle cx="320" cy="92" r="6" fill="#fde68a"/><path d="M60 235v-50h70v50M270 235v-50h70v50" fill="#0b1523" stroke="#38bdf8"/><rect x="415" y="50" width="160" height="185" fill="#1e3352" stroke="#38bdf8"/><rect x="432" y="70" width="16" height="18" fill="#fbbf24" opacity="0.95"/><rect x="432" y="102" width="16" height="18" fill="#fbbf24" opacity="0.35"/><rect x="432" y="134" width="16" height="18" fill="#fbbf24" opacity="0.95"/><rect x="432" y="166" width="16" height="18" fill="#fbbf24" opacity="0.95"/><rect x="432" y="198" width="16" height="18" fill="#fbbf24" opacity="0.35"/><rect x="462" y="70" width="16" height="18" fill="#fbbf24" opacity="0.95"/><rect x="462" y="102" width="16" height="18" fill="#fbbf24" opacity="0.35"/><rect x="462" y="134" width="16" height="18" fill="#fbbf24" opacity="0.95"/><rect x="462" y="166" width="16" height="18" fill="#fbbf24" opacity="0.95"/><rect x="462" y="198" width="16" height="18" fill="#fbbf24" opacity="0.35"/><rect x="492" y="70" width="16" height="18" fill="#fbbf24" opacity="0.95"/><rect x="492" y="102" width="16" height="18" fill="#fbbf24" opacity="0.35"/><rect x="492" y="134" width="16" height="18" fill="#fbbf24" opacity="0.95"/><rect x="492" y="166" width="16" height="18" fill="#fbbf24" opacity="0.95"/><rect x="492" y="198" width="16" height="18" fill="#fbbf24" opacity="0.35"/><rect x="522" y="70" width="16" height="18" fill="#fbbf24" opacity="0.95"/><rect x="522" y="102" width="16" height="18" fill="#fbbf24" opacity="0.35"/><rect x="522" y="134" width="16" height="18" fill="#fbbf24" opacity="0.95"/><rect x="522" y="166" width="16" height="18" fill="#fbbf24" opacity="0.95"/><rect x="522" y="198" width="16" height="18" fill="#fbbf24" opacity="0.35"/><rect x="552" y="70" width="16" height="18" fill="#fbbf24" opacity="0.95"/><rect x="552" y="102" width="16" height="18" fill="#fbbf24" opacity="0.35"/><rect x="552" y="134" width="16" height="18" fill="#fbbf24" opacity="0.95"/><rect x="552" y="166" width="16" height="18" fill="#fbbf24" opacity="0.95"/><rect x="552" y="198" width="16" height="18" fill="#fbbf24" opacity="0.35"/><path d="M600 235v-90h24" stroke="#94a3b8" stroke-width="4" fill="none"/><path d="M624 147l-28 88h56z" fill="#fde68a" opacity=".2"/><circle cx="624" cy="147" r="5" fill="#fde68a"/><path d="M690 235v-90h24" stroke="#94a3b8" stroke-width="4" fill="none"/><path d="M714 147l-28 88h56z" fill="#fde68a" opacity=".2"/><circle cx="714" cy="147" r="5" fill="#fde68a"/><rect y="235" width="760" height="35" fill="#111c2e"/><path d="M0 253h760" stroke="#fbbf24" stroke-dasharray="24 18" stroke-width="3"/></svg><ul><li>Metode lumen</li><li>Jarak tiang PJU</li><li>Drop tegangan</li></ul></section><form onsubmit="v3start(event)"><h2>Mulai proyek baru</h2><p>Data ini dipakai untuk sampul laporan.</p>
+<label>Nama proyek *<input id="s_proj" required></label><label>Lokasi *<input id="s_loc" required></label><label>Klien<input id="s_cli"></label><label>Disusun oleh *<input id="s_by" required></label><label>Revisi<input id="s_rev" value="0"></label>
+<label>Jenis simulasi *<select id="s_mode" required><option value="">— pilih —</option><option value="r">Ruangan (dalam gedung)</option><option value="j">Jalan / PJU</option></select></label>
+<button>Masuk ke perhitungan →</button></form></div>
+<style>#v3m{overflow:auto;align-content:flex-start;background:radial-gradient(circle at 20% 10%,#1e3a5f,#0b1523 60%)}#v3m section{margin:auto;width:min(620px,100%);color:#cbd5e1}#v3m h1{font-size:30px;font-weight:800;color:#fff;line-height:1.2;margin:10px 0}#v3m h1 span,.tag{color:#fbbf24}#v3m ul{display:flex;gap:8px;flex-wrap:wrap}#v3m li{border:1px solid #334e75;border-radius:99px;padding:4px 12px}
+body{background:radial-gradient(circle at 20% 0%,#1e3a5f,#0b1523 70%) fixed!important}footer{background:#0b1523!important;color:#cbd5e1!important;border-color:#334e75!important}footer *{color:#cbd5e1!important}main input,main select{border-color:#64748b!important;font-family:ui-monospace,monospace;background:#f8fafc}main .rounded-2xl{border-radius:8px;border-color:#b6c4d8;box-shadow:0 2px 10px #0f172a14}header{border-bottom:3px solid #f59e0b}main .rounded-2xl{border-top:3px solid #f59e0b;box-shadow:0 8px 24px #0006}#v3m form{margin:auto;width:min(420px,100%);background:#fff;color:#0f172a;border-radius:16px;padding:20px;display:grid;gap:10px}#v3m h2{color:#0f172a;font-size:19px}#v3m input,#v3m select{display:block;width:100%;border:1px solid #94a3b8;border-radius:8px;padding:8px}#v3m form button{width:100%;padding:12px;background:#f59e0b}</style>
+<div id="v3bar"><button onclick="v3m.style.display='flex'">Data proyek / mode</button><button onclick="v3rumus()">Rumus & validasi</button><button onclick="v3report()">Laporan lengkap</button></div>
+<div id="rpt"><div>
+<p class="rb"><button onclick="window.print()">Cetak / Simpan PDF</button> <button onclick="rpt.style.display='none'">Tutup</button></p>
+<div class="rf" id="rf"></div><div id="rb"></div></div></div>
+<script>
+let M='r';
+const F=[['proj','Nama proyek',''],['loc','Lokasi',''],['cli','Klien',''],['by','Disusun oleh',''],['rev','Revisi','0'],['hr','Jam nyala/hari','10'],['day','Hari/tahun','300'],['tar','Tarif listrik Rp/kWh','1500'],['price','Harga per titik (lampu/tiang) Rp','0'],['len','Panjang kabel ke titik terjauh (m)','50'],['ph','Sistem','1',[['1','1 fasa 230 V'],['3','3 fasa 400 V']]],['mcb','Rating MCB per grup','10',[['6','6 A'],['10','10 A'],['16','16 A']]]];
+rf.innerHTML=F.map(f=>`<label>${f[1]}${f[3]?`<select id="f_${f[0]}">${f[3].map(o=>`<option value="${o[0]}" ${o[0]==f[2]?'selected':''}>${o[1]}</option>`).join('')}</select>`:`<input id="f_${f[0]}" value="${f[2]}">`}</label>`).join('');
+rf.addEventListener('change',()=>v3draw());
+const V=k=>document.getElementById('f_'+k).value,N=k=>Math.max(0,parseFloat(V(k))||0),E=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';'),n=(x,d=0)=>x.toLocaleString('id-ID',{maximumFractionDigits:d});
+function v3mode(m){M=m;v3m.style.display='none';switchTab(m=='r'?'kalkulator':'pju');
+ const a=document.getElementById('tab-btn-kalkulator'),b=document.getElementById('tab-btn-pju');a.style.display=m=='r'?'':'none';b.style.display=m=='j'?'':'none';
+ f_len.value=m=='r'?50:Math.round(parseFloat(document.getElementById('pju-length').value)||300)}
+function v3start(e){e.preventDefault();['proj','loc','cli','by','rev'].forEach(k=>document.getElementById('f_'+k).value=document.getElementById('s_'+k).value);v3mode(s_mode.value)}
+// Cek situs pabrikan (Des 2026): [status, maks. lampu per MCB 16 A tipe B bila tercantum]
+const CEK=[[/BY239P G2 60W/,'Cocok setelah dikoreksi ke 7.800 lm',8],[/BY239P G2 100W/,'Lumen cocok'],[/BY239P G2 (150|200)W/,'Lumen cocok',6],[/BY698P 63W/,'Lumen cocok',6],[/BY698P 88W/,'Lumen cocok'],[/DN027B 1[25]W/,'BEDA: versi G3 tercantum lebih tinggi'],[/DN027B 18W/,'Tipe 18 W tidak ditemukan di G3'],[/BRP121 60W/,'Tipe 60 W tidak ditemukan di G2'],[/BRP121 100W/,'BEDA: G2 tercantum 14.000 lm (data 100 W G2)',8],[/NNP3[34]9/,'Lumen cocok']];
+const cek=name=>CEK.find(c=>c[0].test(name))||[0,'Belum dicek'];
+function v3report(){rpt.style.display='block';v3draw()}
+const tb=(rows,head)=>`<div class="sc"><table>${head?'<tr>'+head.map(h=>`<th>${h}</th>`).join('')+'</tr>':''}${rows.map(r=>'<tr>'+r.map(c=>`<td>${c}</td>`).join('')+'</tr>').join('')}</table></div>`;
+// PUIL 2011 Tabel 7.3-4 (NYM, 30 C): penampang, KHA, pengenal proteksi maks
+const CAB=[[1.5,18,10],[2.5,26,20],[4,34,25],[6,44,35],[10,61,50],[16,82,63],[25,108,80],[35,135,100]];
+function elec(count,watt,road,info){
+ const three=V('ph')=='3',mm=+V('mcb'),Iu=watt/(230*0.9),n16=info[2]||6,per=Math.max(1,Math.min(Math.floor(mm*0.8/Iu),Math.floor(n16*mm/16)))*(three?3:1),g=Math.ceil(count/per),L=N('len'),rows=[];let bad=false;
+ for(let i=0;i<g;i++){const q=Math.floor(count/g)+(i<count%g?1:0),I=q*Iu/(three?3:1),mcb=mm;
+  const k=road?(q+1)/(2*q):1,drop=A=>(three?1:2)*I*L*k*0.0175/A/230*100;
+  const c=CAB.find(c=>c[0]>=(road?4:1.5)&&c[2]>=mcb&&drop(c[0])<=4);if(!c)bad=true;
+  rows.push(['Grup '+(i+1),q,n(q*watt)+' W',n(I,2)+' A',mcb+' A (kurva C)',c?(three?'4':'3')+' × '+c[0]+' mm²':'> 35 mm²',c?n(drop(c[0]),2)+'%':'> 4%'])}
+ return{g,bad,html:tb(rows,['Grup','Titik','Beban',three?'Arus/fasa':'Arus','MCB','Kabel Cu','Drop tegangan'])+`<p>Kebutuhan: <b>${g} MCB grup</b> (${three?'3 kutub':'1 kutub'}). ${bad?'<b>Ada grup yang drop tegangannya melebihi batas: perpendek jarak, pakai 3 fasa, atau pecah panel.</b>':''}</p><p>Batas lampu per MCB (arus start): ${info[2]?'data pabrikan, '+n16+' lampu per 16 A tipe B':'<b>ASUMSI</b> 6 lampu per 16 A tipe B karena data pabrikan belum didapat'}, diskalakan sesuai rating; dipakai juga untuk kurva C agar konservatif.</p><p>Asumsi: cos φ 0,9; beban grup maks. 80% MCB; drop maks. 4%; panjang kabel tiap grup sama; kabel min. ${road?'4':'1,5'} mm². Kabel & proteksi maks. mengikuti PUIL 2011 Tabel 7.3-4 (NYM, 30 °C); kabel tanah PJU (NYY/NYFGbY) punya tabel lain. Faktor koreksi suhu/kelompok, arus start LED, arus hubung singkat, MCB utama, RCD dan pembumian <b>belum dihitung</b>.</p>`}}
+function plan(c){let W=700,H,s='';
+ if(M=='r'){const k=640/c.length;H=c.width*k;for(let i=0;i<c.np;i++)for(let j=0;j<c.nl;j++)s+=`<circle cx="${30+(i+.5)*640/c.np}" cy="${20+(j+.5)*H/c.nl}" r="6" fill="#f59e0b"/>`;
+  return `<svg viewBox="0 0 700 ${H+50}" style="width:100%;max-height:420px"><rect x="30" y="20" width="640" height="${H}" fill="none" stroke="#0f172a" stroke-width="2"/>${s}<text x="350" y="${H+42}" text-anchor="middle">P = ${c.length} m, L = ${c.width} m</text></svg>`+tb([['Jarak antar titik arah P',n(c.length/c.np,2)+' m'],['Jarak antar titik arah L',n(c.width/c.nl,2)+' m'],['Jarak ke dinding (P / L)',n(c.length/c.np/2,2)+' / '+n(c.width/c.nl/2,2)+' m']])}
+ for(let i=0;i<4;i++){const x=50+i*200,top=c.arr=='opposite'||c.arr=='single'||i%2==0;if(top)s+=`<circle cx="${x}" cy="30" r="8" fill="#f59e0b"/>`;if(c.arr=='opposite'||(c.arr!='single'&&i%2))s+=`<circle cx="${x}" cy="110" r="8" fill="#f59e0b"/>`}
+ return `<svg viewBox="0 0 700 150" style="width:100%"><rect x="20" y="40" width="660" height="60" fill="#e2e8f0"/>${s}<text x="150" y="140" text-anchor="middle">S = ${c.spacing} m</text></svg><p>Potongan representatif. Lebar jalan ${c.width} m, tinggi tiang ${c.height} m.</p>`}
+function v3rumus(){const R=M=='r',c=R?lastCalc:lastPjuCalc;rpt.style.display='block';rf.style.display='none';
+ let sub='';if(c){const l=(R?LAMP_DB:PJU_LAMP_DB).find(x=>x.id==c.lampId),mf=+document.getElementById(R?'inp-mf':'pju-mf').value;
+ if(R){const A=c.length*c.width,k=A/(c.height*(c.length+c.width)),uf=c.luxActual*A/(c.nGrid*l.lumen*mf);sub=tb([['Luas A',`${c.length} × ${c.width} = ${n(A,1)} m²`],['Indeks ruang k',n(k,2)],['UF (diturunkan dari hasil aplikasi)',n(uf,2)],['E',`${c.nGrid} × ${n(l.lumen)} × ${n(uf,2)} × ${mf} / ${n(A,1)} ≈ ${c.luxActual} lux`],['LPD',`${n(c.totalWatt)} / ${n(A,1)} = ${n(c.totalWatt/A,2)} W/m²`],['Arus (cos φ 0,9)',`${n(c.totalWatt)} / (230 × 0,9) = ${n(c.totalWatt/207,2)} A`]])}
+ else sub=tb([['Jarak tiang S dipakai',c.spacing+' m'],['E',`${n(l.lumen)} × 0,40 × ${mf} × ${c.arr=='opposite'?2:1} / (${c.width} × ${c.spacing}) = ${c.luxActual} lux`],['Rasio S/H',`${c.spacing} / ${c.height} = ${n(c.spacing/c.height,2)}`],['Arus total (cos φ 0,9)',`${n(c.totalWatt)} / 207 = ${n(c.totalWatt/207,2)} A`]])}
+ rb.innerHTML=`<h1>Rumus & Validasi</h1><h3>Rumus yang dipakai</h3>${tb([['Indeks ruang','k = P·L / (Hm·(P+L))'],['Jumlah lampu','N = E·A / (Φ·UF·MF)'],['Iluminasi rata-rata','E = N·Φ·UF·MF / A'],['Kepadatan daya','LPD = N·W / A'],['Jarak tiang PJU','S = Φ·CU·MF / (E·W), dikali 2 bila berhadapan'],['Arus 1 fasa','I = P / (V·cos φ)'],['Arus 3 fasa','I = P / (√3·V_LL·cos φ)'],['Drop tegangan 1 fasa','ΔV = 2·I·L·ρ / A, ρ Cu ≈ 0,0175 Ω·mm²/m'],['Drop tegangan 3 fasa seimbang','ΔV_LL = √3·I·L·ρ / A'],['Energi','kWh = kW × jam × hari']])}
+ <h3>Substitusi data Anda</h3>${sub||'Isi data dulu.'}
+ <h3>Hasil crosscheck dokumen standar</h3>${tb([['Metode lumen E = F·kp·kd/A','SNI 6197:2020 4.2.2.1.1','Sesuai'],['Faktor depresiasi 0,6–0,8','SNI 6197:2020 (kisaran 0,6–0,9)','Sesuai'],['Lux & LPD ruangan','SNI 6197:2020 Tabel 1, 2, 3','Disesuaikan untuk ruang yang punya padanan'],['Panel, pompa, genset, server, control room, packing, loading dock','Tidak ada baris yang sama','Target aplikasi, bukan SNI'],['UF / kp','Lampiran A: belum ada tabel LED','Pendekatan'],['Iluminansi jalan','SNI 7391:2008 Tabel 3','Dalam rentang'],['Kemerataan g1, luminansi, silau','SNI 7391:2008 Tabel 3','Belum dihitung'],['Batas rasio S/H 4, CU 0,40','Tidak dari SNI','Asumsi'],['Drop tegangan 4%','PUIL 2011 2.2.3.1','Sesuai'],['KHA & proteksi maks. NYM','PUIL 2011 Tabel 7.3-4','Sesuai']],['Butir','Acuan','Status'])}<p>Tinggi Hm harus diisi tinggi lampu di atas bidang kerja (0,75 m dari lantai).</p>`}
+function v3draw(){rf.style.display='';const R=M=='r',c=R?lastCalc:lastPjuCalc;if(!c){rb.textContent='Isi data perhitungan dulu.';return}
+ const cnt=c.nGrid,el=elec(cnt,c.wattPerUnit,!R,cek(c.lampName)),ok=c.passLux&&c.passLpd&&(R||c.spacing/c.height<=4),kwh=c.totalWatt/1000*N('hr')*N('day'),mf=document.getElementById(R?'inp-mf':'pju-mf').value,lamp=(R?LAMP_DB:PJU_LAMP_DB).find(l=>l.id==c.lampId),sar=[];
+ if(!c.passLux)sar.push('Pencahayaan kurang: tambah titik lampu atau pilih lumen lebih besar.');
+ if(R&&!c.passLpd)sar.push('Daya per m² melebihi batas: pilih lampu dengan efikasi lebih tinggi.');
+ if(!R&&c.spacing/c.height>4)sar.push('Rasio S/H di atas 4: rapatkan tiang atau tinggikan tiang, lalu cek ulang pencahayaan.');
+ if(R&&c.luxActual>c.luxTarget*1.5)sar.push('Pencahayaan lebih dari 150% target: pertimbangkan mengurangi lampu untuk hemat energi.');
+ if(!sar.length)sar.push('Parameter yang dihitung memenuhi kriteria. Verifikasi kemerataan sebelum pelaksanaan.');
+ const unit=R?'lampu':'titik lampu PJU';
+ rb.innerHTML=`<h1>Laporan Perencanaan Penerangan ${R?'Ruangan':'Jalan Umum'}</h1>${tb([['Proyek',E(V('proj')||'-')],['Lokasi',E(V('loc')||'-')],['Klien',E(V('cli')||'-')],['Disusun oleh',E(V('by')||'-')],['Tanggal / revisi',new Date().toLocaleDateString('id-ID')+' / '+E(V('rev'))]])}
+ <h3>1. Data input</h3>${tb([[R?'Nama ruangan':'Nama jalan',E(c.roomName)],['Standar',E(c.sniName)],['Dimensi',R?`${c.length} × ${c.width} m, tinggi ${c.height} m`:`panjang ${c.length} m, lebar ${c.width} m, tiang ${c.height} m`],['Lampu',E(c.brand+' '+c.lampName)+` (${c.wattPerUnit} W, ${n(lamp.lumen)} lm, ${c.ip})`],['Maintenance factor',mf],['Verifikasi data lampu',cek(c.lampName)[1]]])}
+ <h3>2. Hasil perhitungan</h3>${tb([['Pencahayaan rata-rata',c.luxActual+' lux','≥ '+c.luxTarget+' lux',c.passLux?'Memenuhi':'Belum'],R?['Daya per m² (LPD)',c.lpdActual+' W/m²','≤ '+c.lpdMax,c.passLpd?'Memenuhi':'Belum']:['Rasio S/H',n(c.spacing/c.height,2),'≤ 4',c.spacing/c.height<=4?'Memenuhi':'Belum'],['Jumlah '+unit,cnt,'-','-'],['Daya total',n(c.totalWatt)+' W','-','-']],['Parameter','Hasil','Syarat','Status'])}
+ <p>Pencahayaan rata-rata <b>${E(c.roomName)}</b> diperkirakan <b>${c.luxActual} lux</b> terhadap target ${c.luxTarget} lux, memakai ${cnt} ${unit} dengan daya total ${n(c.totalWatt)} W.</p><p><b>Saran:</b> ${sar.join(' ')}</p>
+ <h3>3. Denah titik lampu</h3>${plan(c)}
+ <h3>4. Grup MCB dan kabel (estimasi awal)</h3>${el.html}
+ <h3>5. Energi dan biaya</h3>${tb([['Energi per tahun',n(kwh)+' kWh'],['Biaya listrik per tahun','Rp '+n(kwh*N('tar'))],['Biaya lampu/titik',N('price')?'Rp '+n(cnt*N('price')):'Harga belum diisi']])}<p>Belum termasuk kabel, panel, MCB, tiang${R?'':' (bila harga per titik tidak mencakupnya)'} dan jasa pasang.</p>
+ <h3>6. Kesimpulan</h3><p>Desain ini <b>${ok&&!el.bad?'memenuhi kriteria yang dihitung':'perlu direvisi'}</b>: ${cnt} ${unit}, ${el.g} grup MCB.</p>
+ <h3>7. Asumsi dan batasan</h3><p>${R?'Metode lumen dengan UF dari tabel pendekatan; reflektansi permukaan tidak diinput.':'Metode pendekatan dengan CU tetap 0,40.'} Kemerataan (U₀), silau, luminansi dan distribusi fotometri (IES/LDT) belum dihitung. Data lampu dan nilai standar perlu dicocokkan dengan katalog dan SNI asli. Laporan ini untuk desain awal; instalasi listrik wajib diperiksa tenaga teknik yang berkompeten sesuai PUIL.</p>`}
+</script>
 </body>
 </html>
